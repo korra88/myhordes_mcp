@@ -1,6 +1,6 @@
 # Bot evaluation suite — plan
 
-Status (2026-11-21): phases 0–2 done and committed; phase 3 committed (6078a46); phase 4 committed (e58207e); phase 5 committed (b16f7a0); phase 6 done 2026-11-20 (judge calibrated, J1/J2 10/10 after reconciliation); phase 7 done 2026-11-20 (baseline Sonnet + Haiku 5.5, hard fails classified, see 6.5); phase 8 done 2026-11-21 (8 extended scenarios, `bot-eval-compare`, first A/B deployed, see 6.6; cheap batch deployed, see 6.7; one camping tool deployed, see 6.8; C4 steps, see 6.9; scout map top counts, see 6.10; memory, see 6.11). Written so that
+Status (2026-11-21): phases 0–2 done and committed; phase 3 committed (6078a46); phase 4 committed (e58207e); phase 5 committed (b16f7a0); phase 6 done 2026-11-20 (judge calibrated, J1/J2 10/10 after reconciliation); phase 7 done 2026-11-20 (baseline Sonnet + Haiku 5.5, hard fails classified, see 6.5); phase 8 done 2026-11-21 (8 extended scenarios, `bot-eval-compare`, first A/B deployed, see 6.6; cheap batch deployed, see 6.7; one camping tool deployed, see 6.8; C4 steps, see 6.9; scout map top counts, see 6.10; memory, see 6.11; primer missing from eval runs + C2/R1, see 6.12). Written so that
 an agent with no prior context can implement it phase by phase (section 8).
 
 **Changes since the plan was written (2026-11-14), read first.** The server now has **28**
@@ -994,6 +994,32 @@ Sonnet, A = main `429e1dd` (`ab-A-g`; core A = `ab-F-core`, same code), B = `ab-
   sides), mean score 0.78 → 0.83, no regression.
 
 Cost: bot $1.88 + opus judge $1.62 = $3.51 (3 run files).
+
+### 6.12 The primer was missing from every eval run until 2026-11-21
+
+The local `discord-listener.toml` that `tests/bot_eval/run.py` reads listed
+`persona.md, prompts/discord.md, prompts/discord-feedback.md`: no `prompts/game-primer.md`, which
+the Pi's toml (production) has. Every run from the 6.5 baseline to 6.11 (`ab-G`) ran without the
+primer. What that means for 6.5-6.11: tool output, docstring and `discord.md` changes were
+measured as they are; changes made only in the primer were never measured (B/B2's primer
+lines, G14, the camping paragraph of 6.8, "Second Wind = an Enduring level" in 6.11). The
+local toml is now a copy of the Pi's (2026-11-21, backup `discord-listener.toml.bak-2026-11-21-pre-sync`),
+so `EXTRA_TOOLS` is no longer needed; check `system_prompt_sha256` in a run's meta against
+the deployed prompt when in doubt.
+
+Core once with the primer (`primer-core`, main `446dc79`) vs without (`ab-G-core`): hard fails
+1/18 → 1/18, mean score 0.83 → 0.82; C1 (HF cleared) and B2 up, C2 (new HF) and R1 down.
+x3 with the primer (`primer-c2r1`): C2 1/3 (supplies planned from the trapped citizens' zone
+without `get_town_overview`; the supplies output did not say they were trapped), R1 0/3 but
+J1 "a second drink while not Thirsty is refused" missed 3/3 (no tool call, the primer's water
+line was all it had).
+
+Fix `be03568` (branch `primer-c2r1`): `plan_expedition_supplies` opens with the start-zone
+lines of `find_expedition_path` (TRAPPED, zone CP reading); primer water line: a second
+drink while not Thirsty is refused, while Thirsty it only clears the status. `ab-H` x3 vs
+`primer-c2r1`: C2 1/3 → 0/3 (0.61 → 0.91), R1 0/3 → 0/3 (0.83 → 1.00). ACCEPT.
+
+Cost: bot $2.46 + opus judge $2.07 = $4.53 (3 run files).
 
 ## 7. Gaps found while preparing this (not fixed; candidates)
 
