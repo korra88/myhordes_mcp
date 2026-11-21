@@ -335,6 +335,9 @@ CASES += [
     ("v13_plan_nearby", "plan_camping",
      {"town_id": V13[0][1], "x": 14, "y": 13, "day": 27, "camp_level": 0, "ap": 3, "defense_items": 1, "nearby": True,
       "campers": f"Korra:n4:none, {_v13_name(5325)}:R4:n3, {_v13_name(35153)}:R2:n4"}, {"fixture": "v13"}),
+    # search_knowledge: a path as section is refused (it read .md files outside knowledge/, 2026-11-21)
+    ("knowledge_err_section_path", "search_knowledge", {"query": "memory player", "section": "../towns/_bot"}),
+    ("knowledge_err_section_abs", "search_knowledge", {"query": "memory", "section": "/home"}),
     # bot feedback 2026-11-02: zones estimated 0 are listed (today / older estimate), not left out
     ("v13_kill_clean_zones", "plan_kill_route", {"town_id": V13[0][1], "waypoints": "-1,13; -2,13; -2,11"},
      {"fixture": "v13"}),

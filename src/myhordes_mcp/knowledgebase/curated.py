@@ -11,11 +11,14 @@ SECTIONS = 3  # sections returned in full
 def search(query: str, section: str = "") -> str:
     """Score knowledge/*.md by query terms and return the matching sections."""
     root = KNOWLEDGE_DIR
+    # `section` comes from the model, so from whoever writes to the bot: only the name of a
+    # folder directly under knowledge/ is accepted. A path ("../..", "/home") made the search
+    # read every .md file outside knowledge/ (reported 2026-11-21).
+    sections = sorted(d.name for d in root.iterdir() if d.is_dir() and not d.name.startswith("."))
+    section = section.strip()
+    if section and section not in sections:
+        return f"Knowledge section '{section}' not found. Available: {', '.join(sections)}."
     kb_dir = root / section if section else root
-
-    if not kb_dir.exists():
-        avail = ", ".join(sorted(d.name for d in root.iterdir() if d.is_dir()))
-        return f"Knowledge section '{section}' not found. Available: {avail}."
 
     # Score per term, not by exact-substring of the whole query: a query like
     # "thirst step counter" matched nothing before, even though the file explains

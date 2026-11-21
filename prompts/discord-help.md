@@ -29,5 +29,5 @@ Ask in plain words, in any language. In a channel, mention me and I answer in a 
 - Read-only: I never act in the game for you.
 - Data comes from Fata Morgana: it is as fresh as the last map update a citizen made.
 - After the attack (around midnight) the data shows the new day only once a citizen updates the map.
-- "Remember …" stores a fact for every conversation; "forget …" removes it.
+- In a private message (DM) with me, "remember …" stores a fact for our DMs and "forget …" removes it. Threads have no memory.
 - Wrong answer? Tell me what was wrong: it is logged for the maintainer.

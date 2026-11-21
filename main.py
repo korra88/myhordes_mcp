@@ -131,7 +131,7 @@ async def get_citizen_cp(town_id: int = 0) -> str:
     CP comes from the zone CP Fata reports (game data, items and status
     included), read when a citizen stood alone on a zone. CP drops with status
     (drugs -1 permanent; drunk -1, guardian without shield -2 temporary; Thirsty
-    only cancels a skill's +1), so last < max means a malus. Citizens never seen alone on a
+    only cancels the Prepared skill's +1, nothing without it), so last < max means a malus. Citizens never seen alone on a
     zone show '?': count them as 2 CP. Readings accumulate only when tools
     fetch the town, so the log fills up as the town is checked.
 
@@ -1000,7 +1000,7 @@ def search_knowledge(query: str, section: str = "") -> str:
         query: Search terms (e.g. "thirst step counter", "digging dried",
             "rucksack", "heavy defensive relay", "weapons" (whole table),
             "day 5 buildings", "exploration points").
-        section: Optional subfolder filter. Valid sections:
+        section: Optional subfolder filter, one of these names only (no paths):
             "buildings" — AP costs, defense values, build priority by phase, wonders.
             "tactics"   — expedition planning, game mechanics, strategy, meta.
             Leave empty to search all sections.
