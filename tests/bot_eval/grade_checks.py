@@ -68,7 +68,7 @@ check(G.unwrap('{"result": "abc"}') == "abc" and G.unwrap("plain") == "plain")
 check(G.fact_in("1.80", "survivors 1.8 of 2") and G.fact_in("0.00", "0% left") is True)
 check(not G.fact_in("45", "145 and 4.5") and G.fact_in("45", "it is 45."))
 check(G.fact_in("Zorbo", "then zorbo hides") and not G.fact_in("Zor", "Zorbo"))
-check("get_bank_inventory" in G.server_tools()[0] and len(G.server_tools()[0]) == 27, len(G.server_tools()[0]))
+check("get_bank_inventory" in G.server_tools()[0] and len(G.server_tools()[0]) == 24, len(G.server_tools()[0]))
 check("until_day" in G.server_tools()[1])
 
 # ── D1 ──────────────────────────────────────────────────────────────────────
@@ -250,6 +250,8 @@ check(d11("camping_one_call_until_day", trace=[one, call("plan_camping", x=10, y
 # old runs (before plan_camping): the two old tools count as camping calls too
 check(G._camping_args({"x": 1, "citizen": "K", "skill": "reclusive4", "nights": 2, "vest": True}) == {"x": 1, "campers": "K:R4:n2:vest"})
 check(G.split_calls([{"trace": [call("plan_group_camping", group="A, B")]}])[0][0]["args"] == {"campers": "A, B"})
+check(G.split_calls([{"trace": [call("search_wiki", query="Machete")]}])[0][0]["args"] == {"query": "Machete", "source": "wiki"})
+check(G.split_calls([{"trace": [call("search_knowledge", query="x", section="tactics")]}])[0][0]["args"] == {"query": "x", "category": "tactics"})
 check(d11("camping_one_call_until_day", trace=[one, call("get_camping_odds", x=7, y=-13)])["status"] == G.FAIL)
 tl = call("plan_camping", "Fata plan: upgrades for +14%")
 check(d11("upgrades_before_hiding_order", "**Upgrades first**: 3 AP.\n**Hiding order**: 1. A 90%", [tl])["status"] == G.PASS)

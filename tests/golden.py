@@ -124,11 +124,13 @@ CASES = [
     ("kill_edge", "plan_kill_route", {"waypoints": "-3,0; -3,13; -2,13; -2,0", "party": "Korra"}),
     ("kill_kit", "plan_kill_route", {"waypoints": "-3,0; -3,9", "kit": "laser, machete, battery=2"}),
     ("kill_fata_route_day6", "plan_kill_route", {"route": "SpecialAgent3", "day": 6}),
-    ("attack_distribution", "get_attack_distribution", {}),
+    ("attack_distribution", "get_attack_forecast", {"distribution": True}),
     ("attack_forecast", "get_attack_forecast", {}),
-    ("wiki", "search_wiki", {"query": "Machete"}),
-    ("wiki_categories", "list_wiki_categories", {}),
-    ("knowledge", "search_knowledge", {"query": "heavy defensive relay", "section": "tactics"}),
+    ("wiki", "search_knowledge", {"query": "Machete", "source": "wiki"}),
+    ("wiki_categories", "search_knowledge", {"query": ""}),
+    ("knowledge_both", "search_knowledge", {"query": "Machete"}),
+    ("knowledge_err_category", "search_knowledge", {"query": "x", "category": "nowhere"}),
+    ("knowledge", "search_knowledge", {"query": "heavy defensive relay", "source": "notes", "category": "tactics"}),
     # Audit 2026-10-30 (coverage of the refactor-plan targets): way home without / with other
     # platform levels, scout and flash pathing, detours, pickups, boosters, error texts,
     # Fata routes, zone reach, change markers (changes_first then changes_again: keep the order).
@@ -252,7 +254,7 @@ _TOWN_TOOLS = ["get_bank_inventory", "get_town_overview", "get_citizen_positions
                "get_defense_status", "get_buildings", "get_build_options", "get_blueprint_order",
                "get_construction_history", "get_town_changes", "get_night_report", "get_expedition_roster",
                "map_bank_to_dump_sheet", "get_scout_map", "find_expedition_path", "plan_expedition_supplies",
-               "plan_kill_route", "get_zone_details", "get_attack_distribution", "get_attack_forecast"]
+               "plan_kill_route", "get_zone_details", "get_attack_forecast"]
 _DAY_TOOLS = ["get_bank_inventory", "get_town_overview", "get_citizen_positions", "get_defense_status",
               "get_buildings", "get_scout_map", "find_expedition_path", "plan_kill_route", "get_zone_details"]
 # Name lookup (exact / unique prefix / unique substring / ambiguous), at each lookup site.
@@ -337,8 +339,8 @@ CASES += [
      {"town_id": V13[0][1], "x": 14, "y": 13, "day": 27, "camp_level": 0, "ap": 3, "defense_items": 1, "nearby": True,
       "campers": f"Korra:n4:none, {_v13_name(5325)}:R4:n3, {_v13_name(35153)}:R2:n4"}, {"fixture": "v13"}),
     # search_knowledge: a path as section is refused (it read .md files outside knowledge/, 2026-11-21)
-    ("knowledge_err_section_path", "search_knowledge", {"query": "memory player", "section": "../towns/_bot"}),
-    ("knowledge_err_section_abs", "search_knowledge", {"query": "memory", "section": "/home"}),
+    ("knowledge_err_section_path", "search_knowledge", {"query": "memory player", "category": "../towns/_bot"}),
+    ("knowledge_err_section_abs", "search_knowledge", {"query": "memory", "category": "/home"}),
     # bot feedback 2026-11-02: zones estimated 0 are listed (today / older estimate), not left out
     ("v13_kill_clean_zones", "plan_kill_route", {"town_id": V13[0][1], "waypoints": "-1,13; -2,13; -2,11"},
      {"fixture": "v13"}),

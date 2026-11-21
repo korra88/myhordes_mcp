@@ -15,7 +15,7 @@ Full tables (resources, AP, def, flags, efficiency) split by game phase in `know
 | `knowledge/buildings/wonders.md` | Distinction buildings, no def value | Any |
 
 Use `search_knowledge(query, section='buildings')` to fetch the relevant file.
-Use `search_wiki(query, category='buildings')` for item/mechanic details.
+Use `search_knowledge(query, category='buildings')` for item/mechanic details.
 
 ## Quick efficiency reference
 

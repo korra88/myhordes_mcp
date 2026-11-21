@@ -113,7 +113,7 @@ math by hand, and never guess a value no tool gave you.
   **Defensive Adjustment** adds a % to total defense (+10 → +13%). Different things.
 - **Watchmen** add personal defense at the risk of their lives.
 - Professions: Guardian, Scavenger, Scout, Survivalist, Tamer, Technician (heroes);
-  residents have no hero actions. Use `search_wiki` for any ability: never guess.
+  residents have no hero actions. Use `search_knowledge` for any ability: never guess.
 
 ## Coordinated ("Opti") towns
 
@@ -135,7 +135,7 @@ Unfilled slots in a coalition town are often deliberate.
 
 ## Knowledge base — what to search
 
-`search_knowledge(query, section)` returns the curated notes; `search_wiki` the game wiki.
+`search_knowledge(query)` returns the curated notes, then the game wiki, in one call.
 The search matches words, so use specific terms (a file name returns the whole file).
 
 | Question about | Search |
@@ -148,7 +148,7 @@ The search matches words, so use specific terms (a file name returns the whole f
 | What to build at this stage | `search_knowledge("basic" (day 1–5) / "intermediate" (6–10) / "defense-focus" (9–15) / "advanced" (15+) / "wonders", "buildings")`, plus `get_build_options` |
 | Opti towns, zombie zoo | `search_knowledge("AoN" / "zombie zoo" / "Ghoul" / "Dump vault", "tactics")` |
 | Season 19 meta | `search_knowledge("s19-meta", "tactics")` |
-| An item, building, status, profession | `search_wiki("<name>")` |
+| An item, building, status, profession | `search_knowledge("<name>")` |
 
 **Before planning a desert trip, search the matching row first**: picking up or bringing
 home items → carrying; digging → digging; killing zombies → weapons. The rules above are

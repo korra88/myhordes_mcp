@@ -10,7 +10,7 @@ from myhordes_mcp import fata, gesthordes  # noqa: E402
 from myhordes_mcp.bot import store as bot_store  # noqa: E402
 from myhordes_mcp.fata import expedition  # noqa: E402
 from myhordes_mcp.fata.expedition import day_budget_error, parse_zones  # noqa: E402
-from myhordes_mcp.knowledgebase import curated, wiki  # noqa: E402
+from myhordes_mcp.knowledgebase import search as kb_search  # noqa: E402
 from myhordes_mcp.utils.fmt import header  # noqa: E402
 from myhordes_mcp.utils.config import CURRENT_TOWN_FILE, FATAMORGANA_TOWN_ID, resolve_town_id  # noqa: E402
 
@@ -906,106 +906,63 @@ async def plan_camping(
 # ---------------------------------------------------------------------------
 
 @mcp.tool()
-async def get_attack_distribution(town_id: int = 0) -> str:
-    """
-    Fetches historical attack distribution statistics from Gest'Hordes — real attack
-    values sampled across all towns per day, showing median, percentiles (p25/p75),
-    min/max, and sample count alongside the theoretical floor and ceiling.
-    Use this when the user wants to understand how bad the attack typically gets at
-    a given day level, or whether tonight's estimate is unusually high or normal.
-
-    Args:
-        town_id: Gest'Hordes map ID. Omit for the player's default town.
-    """
-    tid = resolve_town_id(town_id)
-    if isinstance(tid, str):
-        return tid
-    data = await gesthordes.fetch_stats(tid)
-    return gesthordes.format_attack_distribution(data)
-
-
-@mcp.tool()
-async def get_attack_forecast(town_id: int = 0) -> str:
+async def get_attack_forecast(town_id: int = 0, distribution: bool = False) -> str:
     """
     Fetches the theoretical attack curve and the attack history from Gest'Hordes.
     Shows the theoretical min/max zombie attack range for each day of the game,
-    actual attack counts from previous nights and Gest'Hordes community estimates.
+    actual attack counts from previous nights, Gest'Hordes community estimates, and
+    what other towns faced on the same day (median and middle half of real attacks).
     No defense here: for defense use get_defense_status (Fata).
     Use this when the user asks about tonight's expected attack, how the attack
-    scales over the game, or wants projected zombie counts (to compare with the
-    defense from get_defense_status).
+    scales over the game, whether tonight's estimate is high or normal, or wants
+    projected zombie counts (to compare with the defense from get_defense_status).
 
     Args:
         town_id: Gest'Hordes map ID. Omit for the player's default town.
+        distribution: True adds the per-day table of real attacks in other towns
+                      (median, percentiles, sample count). Only when the player asks how
+                      attacks are spread across towns; tonight's line is always there.
     """
     tid = resolve_town_id(town_id)
     if isinstance(tid, str):
         return tid
     data = await gesthordes.fetch_stats(tid)
-    return gesthordes.format_attack_forecast(data)
+    return gesthordes.format_attack_forecast(data, distribution=distribution)
 
 
 # Official MyHordes API tools are disabled — see src/myhordes_mcp/myhordes/official_api.py.
 
 
 # ---------------------------------------------------------------------------
-# Wiki tools (scraped from en.mhwiki.org)
+# Knowledge: the advisor's notes (knowledge/) and the wiki (scraped from en.mhwiki.org)
 # ---------------------------------------------------------------------------
 
 @mcp.tool()
-def search_wiki(query: str, category: str = "", limit: int = 5) -> str:
+def search_knowledge(query: str, source: str = "", category: str = "", limit: int = 5) -> str:
     """
-    Search the MyHordes wiki for game information.
-    Use for items, buildings, ruins, skills, statuses, distinctions, jobs, deaths,
-    mechanics, and strategy guides sourced from en.mhwiki.org.
+    Search the game knowledge: the advisor's curated notes (strategy, mechanics, building
+    guides, tactics checked against the game code) first, then the MyHordes wiki
+    (items, buildings, ruins, skills, statuses, jobs, deaths; en.mhwiki.org). ONE call
+    searches both: do not call it again for the other source.
+
+    Use for: expedition planning (AP/EP, thirst step counter, consumable order), digging
+    and dried zones, rucksack slots and heavy items, weapons and kill runs (zoo trimming),
+    building priority by game phase, opti-town tactics, wonders, an item's or a
+    building's wiki page. Search before planning a trip that digs, carries items home or
+    kills zombies. When the notes and the wiki disagree, the notes win (checked later).
 
     Args:
-        query: Search terms (e.g. "Twisted Plank", "camping", "water ration poisoned")
-        category: Optional filter — one of: items, buildings, ruins, skills, status,
-                  distinctions, deaths, homes, jobs, guide, general, town, events, tutorials.
-                  Leave empty to search all categories.
-        limit: Pages to consider (1-10, default 5). The best match comes in full,
-               the others as one line each (name + first sentence): ask for one of
-               them by name if it looks useful.
+        query: Search terms (e.g. "thirst step counter", "rucksack", "heavy defensive
+               relay", "weapons" (whole table), "Machete", "water ration poisoned").
+               Empty = list the notes' sections and the wiki's categories.
+        source: "" (default) = notes then wiki; "notes" or "wiki" for one of them.
+        category: Optional filter: a notes section ("tactics", "buildings") or a wiki
+                  category (items, buildings, ruins, skills, status, distinctions, deaths,
+                  homes, jobs, guide, general, town, events, tutorials). Names only.
+        limit: Wiki pages to consider (1-10, default 5): the best in full, the others as
+               one line each (search again with the page's name for it).
     """
-    return wiki.format_search(query, category=category, limit=limit)
-
-
-@mcp.tool()
-def list_wiki_categories() -> str:
-    """
-    List all categories in the MyHordes wiki with page counts.
-    Use this to discover what wiki information is available before searching.
-    """
-    return wiki.format_categories()
-
-
-# ---------------------------------------------------------------------------
-# Knowledge tools (curated advisor knowledge base)
-# ---------------------------------------------------------------------------
-
-@mcp.tool()
-def search_knowledge(query: str, section: str = "") -> str:
-    """
-    Search the advisor's curated knowledge base for strategy, mechanics, building
-    guides and tactical notes not found in the wiki. Content lives in knowledge/.
-
-    Use for: expedition planning (AP/EP, thirst step counter, consumable order),
-    digging and dried zones, rucksack slots and heavy items, weapons and kill runs
-    (zoo trimming), building priority by game phase, opti-town tactics, wonders,
-    player meta. Search before planning a trip that digs, carries items home or
-    kills zombies.
-
-    Args:
-        query: Search terms (e.g. "thirst step counter", "digging dried",
-            "rucksack", "heavy defensive relay", "weapons" (whole table),
-            "day 5 buildings", "exploration points").
-        section: Optional subfolder filter, one of these names only (no paths):
-            "buildings" — AP costs, defense values, build priority by phase, wonders.
-            "tactics"   — expedition planning, game mechanics, strategy, meta.
-            Leave empty to search all sections.
-    """
-    return curated.search(query, section=section)
+    return kb_search.search(query, source=source, category=category, limit=limit)
 
 
 # ---------------------------------------------------------------------------

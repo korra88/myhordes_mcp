@@ -77,9 +77,7 @@ make advisor     # Claude Code with persona.md + knowledge/tactics/*.md + person
 | `plan_kill_route` | Fata Morgana + game rules | Kill run on a Fata route (`route="SpecialAgent3"`) or own waypoints: zombies per zone split into pairs and singles, weapon kit from the bank, supplies on that exact route, respawn warning; `zoo=True` lists the zombie clusters and their sides. |
 | `find_expedition_path` | Fata Morgana | CP-aware safest/shortest path (`party="A, B"` takes the party's CP from the CP log); `step_table=True` adds AP/EP and thirst counter per move. |
 | `get_attack_forecast` | Gest'Hordes | Theoretical attack curve, actual and estimated attacks, defence per day. |
-| `get_attack_distribution` | Gest'Hordes | Historical attack statistics across towns per day. |
-| `search_wiki` | Wiki | Search items, buildings, ruins, skills, statuses, and strategy guides from en.mhwiki.org (needs the [offline wiki](docs/wiki.md)). |
-| `list_wiki_categories` | Wiki | List available wiki categories. |
+| `search_knowledge` | Notes + wiki | The advisor's curated notes, then items, buildings, ruins, skills and statuses from en.mhwiki.org (needs the [offline wiki](docs/wiki.md)); empty query lists the sections and categories. |
 | `search_knowledge` | Knowledge | Search curated advisor KB — building phase guides, strategy, mechanics. |
 
 Every tool takes an optional `town_id`; without it, the default town is used
@@ -104,7 +102,7 @@ including how to keep them in a private git repo.
 
 ## Optional
 
-- **Offline wiki** for `search_wiki`: [docs/wiki.md](docs/wiki.md).
+- **Offline wiki** for `search_knowledge`: [docs/wiki.md](docs/wiki.md).
 - **Discord bot** answering in a channel: the listener used here is private, but any MCP-capable bot can serve the same tools — [docs/discord.md](docs/discord.md).
 - **Bot usage stats** (`/stats`, maintainer only): [docs/usage-stats-plan.md](docs/usage-stats-plan.md).
 - **Developing** the server (layout, key files, game source): [docs/development.md](docs/development.md).

@@ -31,7 +31,7 @@ CATEGORIES = {
     "camping": ("plan_camping", "get_camping_odds", "plan_group_camping"),   # old names: stats before 2026-11-21
     "construction": ("get_build_options", "get_blueprint_order", "get_buildings",
                      "get_construction_history"),
-    "knowledge": ("search_wiki", "list_wiki_categories", "search_knowledge"),
+    "knowledge": ("search_knowledge", "search_wiki", "list_wiki_categories"),   # old names: before 2026-11-21
     "town": ("get_town_overview", "get_citizen_positions", "get_citizen_cp", "get_defense_status",
              "get_bank_inventory", "get_scout_map", "get_zone_details", "get_town_changes",
              "get_night_report", "get_attack_distribution", "get_attack_forecast",

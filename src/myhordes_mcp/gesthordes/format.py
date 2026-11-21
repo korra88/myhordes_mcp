@@ -41,7 +41,27 @@ def extract_season_points(data: dict) -> int | None:
         return None
 
 
-def format_attack_forecast(data: dict) -> str:
+def _percentile(sorted_vals, pct):
+    if not sorted_vals:
+        return None
+    idx = (len(sorted_vals) - 1) * pct / 100
+    lo, hi = int(idx), min(int(idx) + 1, len(sorted_vals) - 1)
+    return round(sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (idx - lo))
+
+
+def tonight_distribution_line(data: dict) -> str | None:
+    """'- Other towns on day 7: median 516, middle half 461-592, 377-882 (838 attacks)', or None."""
+    stats, _ = _ville(data)
+    day = stats.get("current_ville_jour", 0)
+    samples = stats.get("atk", {}).get("atk", [])
+    s = sorted(v for v in (samples[day] if 0 <= day < len(samples) else []) if v is not None)
+    if not s:
+        return None
+    return (f"- Other towns on day {day} (Gest'Hordes samples): median {_percentile(s, 50)}, middle half "
+            f"{_percentile(s, 25)}-{_percentile(s, 75)}, all {s[0]}-{s[-1]} ({len(s)} attacks)")
+
+
+def format_attack_forecast(data: dict, distribution: bool = False) -> str:
     """Format the attack forecast from Gest'Hordes stats. Defense is left out: the
     tools take it from Fata only (get_defense_status, get_night_report)."""
     if has_error(data):
@@ -124,9 +144,15 @@ def format_attack_forecast(data: dict) -> str:
     else:
         lines.append("- Gest'Hordes estimate: not yet available (players haven't reported)")
 
+    dist = tonight_distribution_line(data)
+    if dist:
+        lines.append(dist)
     lines.append("")
 
     lines.append("_Source: Gest'Hordes community stats. Theoretical ranges use the standard MyHordes attack formula. Actual counts are crowd-reported. Defense: get_defense_status (Fata)._")
+    if distribution:
+        table = format_attack_distribution(data).split("\n")
+        lines += ["", "### Attack distribution, other towns by day"] + table[1:]
 
     return "\n".join(lines)
 
@@ -149,13 +175,6 @@ def format_attack_distribution(data: dict) -> str:
     atk_samples = stats.get("atk", {}).get("atk", [])
     atk_min_theo = stats.get("atk", {}).get("atk_min_theo", [])
     atk_max_theo = stats.get("atk", {}).get("atk_max_theo", [])
-
-    def _percentile(sorted_vals, pct):
-        if not sorted_vals:
-            return None
-        idx = (len(sorted_vals) - 1) * pct / 100
-        lo, hi = int(idx), min(int(idx) + 1, len(sorted_vals) - 1)
-        return round(sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (idx - lo))
 
     lines = [
         f"## Attack Distribution — {town_name} (Season {season}, Day {current_day})",

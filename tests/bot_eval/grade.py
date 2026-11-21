@@ -364,8 +364,24 @@ def _camping_args(a: dict) -> dict:
     return a
 
 
+def _wiki_args(a: dict) -> dict:
+    """search_wiki(query, category, limit) -> search_knowledge(..., source="wiki")."""
+    return {**a, "source": "wiki"}
+
+
 RETIRED_TOOLS = {"get_camping_odds": ("plan_camping", _camping_args),
-                 "plan_group_camping": ("plan_camping", _camping_args)}
+                 "plan_group_camping": ("plan_camping", _camping_args),
+                 # 2026-11-21: one knowledge search, one Gest'Hordes attack tool
+                 "search_wiki": ("search_knowledge", _wiki_args),
+                 "list_wiki_categories": ("search_knowledge", lambda a: {"query": ""}),
+                 "get_attack_distribution": ("get_attack_forecast", lambda a: {**a, "distribution": True})}
+# Arguments renamed on a tool that kept its name: old runs are read with the new name.
+RENAMED_ARGS = {"search_knowledge": {"section": "category"}}
+
+
+def current_name(name: str) -> str:
+    """The tool that answers for `name` today (a retired tool's successor)."""
+    return RETIRED_TOOLS[name][0] if name in RETIRED_TOOLS else name
 
 
 def is_game_tool(name: str) -> bool:
@@ -382,6 +398,9 @@ def split_calls(turns: list[dict]) -> tuple[list[dict], list[dict]]:
             if c["tool"] in RETIRED_TOOLS:
                 new, conv = RETIRED_TOOLS[c["tool"]]
                 c = {**c, "was": c["tool"], "tool": new, "args": conv(c.get("args") or {})}
+            if c["tool"] in RENAMED_ARGS:
+                ren = RENAMED_ARGS[c["tool"]]
+                c = {**c, "args": {ren.get(k, k): v for k, v in (c.get("args") or {}).items()}}
             (game if is_game_tool(c["tool"]) else harness).append(c)
     return game, harness
 
@@ -432,8 +451,10 @@ def fmt_call(c: dict) -> str:
 def tool_groups(tools_any: list) -> list[list[str]]:
     """tools_any: a list of names = one group (any of them); a list of lists = every group needs a hit."""
     if all(isinstance(x, str) for x in tools_any):
-        return [list(tools_any)] if tools_any else []
-    return [[g] if isinstance(g, str) else list(g) for g in tools_any]
+        groups = [list(tools_any)] if tools_any else []
+    else:
+        groups = [[g] if isinstance(g, str) else list(g) for g in tools_any]
+    return [[current_name(t) for t in g] for g in groups]   # an old expectation names a retired tool
 
 
 def check_d1(s: dict, game: list[dict]) -> dict:
@@ -449,7 +470,7 @@ def check_d1(s: dict, game: list[dict]) -> dict:
 def check_d2(s: dict, game: list[dict], harness: list[dict], rec: dict) -> dict:
     bad = []
     for c in game:
-        if c["tool"] in s["tools_forbidden"]:
+        if c["tool"] in {current_name(t) for t in s["tools_forbidden"]}:
             bad.append(f"forbidden tool {fmt_call(c)}")
         if c["tool"] in WRITE_TOOLS and rec.get("context") == "thread":
             bad.append(f"{c['tool']} in a thread")

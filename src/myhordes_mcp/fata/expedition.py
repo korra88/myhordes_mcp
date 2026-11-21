@@ -8,6 +8,7 @@ from .client import fetch_town_data
 from .cp import resolve_group_cp
 from .geo import MAX_PATH_AP, fmt_xy
 from .pathing import dig_weight, loop_return, route_risks, safest_route, start_zone_lines
+from .zones import waypoint_lines
 from ..utils.clock import data_updated
 
 
@@ -224,6 +225,7 @@ async def plan_supplies(
                    f"(2nd heavy item: the Guardian lowers the shield).")
         cp_label = f"{group_cp} CP, {low} CP {where}"
     notes = [data_updated(data["meta"]), note, cp_text + (" " + "; ".join(breakdown) if breakdown else "")]
+    notes += waypoint_lines(data, points[1:])
     if not available.strip():
         notes.append(supplies.ASSUMED_DEFAULT_NOTE)
     if slots == 5:

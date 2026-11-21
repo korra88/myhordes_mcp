@@ -1,6 +1,6 @@
-# Offline wiki (`search_wiki`)
+# Offline wiki (`search_knowledge`)
 
-`search_wiki` and `list_wiki_categories` search a local copy of [MHWiki](https://en.mhwiki.org),
+`search_knowledge` (its wiki part; `search_wiki` and `list_wiki_categories` until 2026-11-21) searches a local copy of [MHWiki](https://en.mhwiki.org),
 kept in `wiki/` (gitignored). Without it they find nothing; every other tool works.
 Two ways to build or update it:
 

@@ -154,7 +154,7 @@ def format_search(query: str, category: str = "", limit: int = 5) -> str:
     best, rest = results[0], results[1:]
     parts = [f"## {best['name']} [{best['category']}]", "", _page_body(best["content"])]
     if rest:
-        parts += ["", "---", "Other matches (search_wiki('<name>', limit=1) for the page):"]
+        parts += ["", "---", "Other matches (search_knowledge('<name>', source='wiki', limit=1) for the page):"]
         parts += [f"- {r['name']} [{r['category']}] — {_first_sentence(r['content'])}" for r in rest]
     return "\n".join(parts)
 
@@ -190,5 +190,5 @@ def format_categories() -> str:
         lines.append(f"- {cat}: {plural(count, 'page')}")
         total += count
     lines.append(f"\nTotal: {plural(total, 'page')}")
-    lines.append("\nUse search_wiki(query, category='...') to search within a category.")
+    lines.append("\nUse search_knowledge(query, category='...') to search within a category.")
     return "\n".join(lines)

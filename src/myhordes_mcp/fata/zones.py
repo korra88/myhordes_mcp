@@ -86,6 +86,38 @@ def camping_line(z: dict | None) -> str | None:
     return f"Camping: ruin bonus {_signed(boost)}, {room}"
 
 
+WAYPOINTS_SHOWN = 4
+
+
+def waypoint_lines(data: dict, cells: list) -> list[str]:
+    """One line per waypoint outside town (and its ground items), as get_zone_details prints a
+    zone: the bot called get_zone_details next to plan_expedition_supplies in 41 of 159 eval
+    turns (2026-11-21) to learn the distance, the ruin and the zombies of the destination."""
+    zmap = {xy(z): z for z in data.get("zones", []) if xy(z) is not None}
+    day = data["meta"].get("day")
+    threat = zone_threats(data)
+    seen, lines = [], []
+    for c in cells:
+        c = tuple(c)
+        if c == (0, 0) or c in seen:
+            continue
+        seen.append(c)
+    for c in seen[:WAYPOINTS_SHOWN]:
+        z = zmap.get(c)
+        head = f"  {fmt_xy(c)} {moves(c)} moves from town, {km(*c)} km"
+        if z is None:
+            lines.append(head + ": never visited on Fata")
+            continue
+        ruin = f" {ruin_label(z['ruin'])}" if z.get("ruin") else ""
+        dried = " (dried)" if z.get("dried") else ""
+        lines.append(f"{head}{dried}:{ruin}{threat(z)}{_zone_status(z)}{_zone_freshness(z, day)}".replace(":,", ":"))
+        if z.get("items"):
+            lines.append(f"    {fmt_items(z['items'])}")
+    if len(seen) > WAYPOINTS_SHOWN:
+        lines.append(f"  +{len(seen) - WAYPOINTS_SHOWN} more waypoints (get_zone_details for them)")
+    return (["Waypoints:"] + lines) if lines else []
+
+
 TOP_COUNTS = 10
 
 
