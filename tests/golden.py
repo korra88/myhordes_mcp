@@ -145,6 +145,7 @@ CASES = [
     # Bot eval C2 (2026-11-21): a route from a zone where a citizen is trapped states it, and a
     # Group CP above the zone's reading is flagged; no supplies line for a trapped start.
     ("path_trapped_start", "find_expedition_path", {"x1": -9, "y1": 13, "x2": 0, "y2": 0}),
+    ("supplies_trapped_start", "plan_expedition_supplies", {"waypoints": "0,0", "start": "-9,13", "round_trip": False}),
     ("path_trapped_start_cp6", "find_expedition_path", {"x1": -9, "y1": 13, "x2": 0, "y2": 0, "group_cp": 6}),
     ("supplies_detour", "plan_expedition_supplies", {"waypoints": "-5,7"}),
     ("supplies_detour_free", "plan_expedition_supplies", {"waypoints": "-5,6"}),

@@ -7,7 +7,7 @@ from .bank import expedition_extras
 from .client import fetch_town_data
 from .cp import resolve_group_cp
 from .geo import MAX_PATH_AP, fmt_xy
-from .pathing import dig_weight, loop_return, route_risks, safest_route
+from .pathing import dig_weight, loop_return, route_risks, safest_route, start_zone_lines
 from ..utils.clock import data_updated
 
 
@@ -228,7 +228,9 @@ async def plan_supplies(
         notes.append(supplies.ASSUMED_DEFAULT_NOTE)
     if slots == 5:
         notes.append("Assumed: 5 free slots.")
-    lead, fits = [], ""
+    # Citizens on a start zone outside town (C2: three trapped citizens asking to walk home): the
+    # same lines as find_expedition_path, first, so a plan from here does not hide that they are stuck.
+    lead, fits = list(start_zone_lines(data, tuple(points[0]), group_cp)), ""
     if not supplies.feasible(result):
         # The items (or slots) given are not enough: plan again with every booster the route
         # needs, in any number of slots, and say so first. The rucksack is checked below.

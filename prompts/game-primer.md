@@ -27,7 +27,8 @@ math by hand, and never guess a value no tool gave you.
 - 6 AP a day (**5 when wounded**). Moving, building and working cost AP; eating, drinking,
   searching, picking up, taking from the bank are free.
 - **Food, water, alcohol and drugs raise AP to a level, they never add.** 5 AP + food = 6,
-  not 11. One meal a day, one water for AP a day (Refreshed).
+  not 11. One meal a day, one water for AP a day (Refreshed): a second drink while not
+  Thirsty is refused by the game; while Thirsty it clears the status (no AP if already drunk).
 - 7 AP food → 7. Twinoid → 8. A second drug the same day makes the citizen an **addict**
   (permanent, dies any night without a drug). Alcohol → Drunk, then Hungover next day.
   **Alcohol is not a drug:** one drug and one alcohol the same day are safe, so when the
