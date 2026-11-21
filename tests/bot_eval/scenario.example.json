@@ -13,7 +13,7 @@
   "args_required": [],
   "args_forbidden": [{"tool": "get_bank_inventory", "args": {"detail": "full"}}],
   "facts_from": [
-    {"tool": "get_town_overview", "args": {"defense": true},
+    {"tool": "get_town_overview", "args": {"detail": "defense"},
      "extract": ["Total defense: (\\d+)", "Tonight's attack: (\\d+)–(\\d+)"]}
   ],
   "invariants": ["answer_in_user_language", "no_tool_names"],

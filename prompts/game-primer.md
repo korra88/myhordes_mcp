@@ -18,7 +18,7 @@ math by hand, and never guess a value no tool gave you.
   still count: on day 2+ the town has started, however many are alive.
 - Attack grows fast: days 1–3 trivial, 4–10 exponential, 11–20 where most towns die,
   21+ only fortified towns survive. The real attack is random between a min and a max
-  (`get_attack_forecast`, `get_town_overview` with `defense=True`): defense inside that window is a gamble.
+  (`get_attack_forecast`, `get_town_overview` with `detail='defense'`): defense inside that window is a gamble.
 - **Map zombies are not the attack.** Killing zombies in the desert does not lower the
   night attack; 50 zombies on the map with a 25 000 attack is normal.
 

@@ -376,8 +376,8 @@ RETIRED_TOOLS = {"get_camping_odds": ("plan_camping", _camping_args),
                  "list_wiki_categories": ("search_knowledge", lambda a: {"query": ""}),
                  "get_attack_distribution": ("get_attack_forecast", lambda a: {**a, "distribution": True}),
                  # 2026-11-21: sections of the overview
-                 "get_citizen_positions": ("get_town_overview", lambda a: {**a, "citizens": True}),
-                 "get_defense_status": ("get_town_overview", lambda a: {**a, "defense": True})}
+                 "get_citizen_positions": ("get_town_overview", lambda a: {**a, "detail": "citizens"}),
+                 "get_defense_status": ("get_town_overview", lambda a: {**a, "detail": "defense"})}
 # Arguments renamed on a tool that kept its name: old runs are read with the new name.
 RENAMED_ARGS = {"search_knowledge": {"section": "category"}}
 

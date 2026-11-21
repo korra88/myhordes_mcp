@@ -72,8 +72,8 @@ classification of the bank (`bank`), death-type numbers (`towndata.death_day`).
 | Zones seen today (platform radius): today's danger beats an older zombie count | `fata/towndata.py` `danger_today`, `game.py:zone_estimate`, `risk.py:threat_text`, `pathing.py:_classify_cell` | map, route tools |
 | Dried: newest of zone update / scavenger radar / excavation | `fata/towndata.py` | map, `get_town_changes` |
 | Building efficiency (def/AP, def/resource), what the bank can build | `fata/planning.py` | `get_build_options` |
-| Defensive Focus multiplier (as Fata reports it) | `fata/town.py` | `get_town_overview` (`defense=True`) |
-| Attack window verdict: SAFE / AT RISK / DANGER with the gap | `fata/town.py:format_defense` | `get_town_overview` (`defense=True`) |
+| Defensive Focus multiplier (as Fata reports it) | `fata/town.py` | `get_town_overview` (`detail='defense'`) |
+| Attack window verdict: SAFE / AT RISK / DANGER with the gap | `fata/town.py:format_defense` | `get_town_overview` (`detail='defense'`) |
 | Blueprint reading order: random pick among locked buildings with unlocked parent; ruin lists per tier from Fata's catalogue; wasted / hold / odds | `fata/blueprints.py` | `get_blueprint_order` |
 | One zone's reach: moves, km, EP zone, platform teleport (level + gate), Heroic Return, Rescue | `fata/risk.py:zone_reach` (text) over `game.py` | `get_zone_details` (x1=x2, y1=y2) |
 | Zombies to kill on a route: per zone exact (today), grown by the nights since, or from the danger band; zone n = n / 2 pairs + n mod 2 single; everything on the route must die (Despair comes after the spread) | `fata/kills.py` (`analyse_route`), `game.py` (`zone_estimate`, `kill_buckets`) | `plan_kill_route` |

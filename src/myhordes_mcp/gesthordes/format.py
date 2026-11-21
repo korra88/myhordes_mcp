@@ -149,7 +149,7 @@ def format_attack_forecast(data: dict, distribution: bool = False) -> str:
         lines.append(dist)
     lines.append("")
 
-    lines.append("_Source: Gest'Hordes community stats. Theoretical ranges use the standard MyHordes attack formula. Actual counts are crowd-reported. Defense: get_town_overview with defense=True (Fata)._")
+    lines.append("_Source: Gest'Hordes community stats. Theoretical ranges use the standard MyHordes attack formula. Actual counts are crowd-reported. Defense: get_town_overview with detail='defense' (Fata)._")
     if distribution:
         table = format_attack_distribution(data).split("\n")
         lines += ["", "### Attack distribution, other towns by day"] + table[1:]

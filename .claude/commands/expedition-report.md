@@ -13,7 +13,7 @@ distance ≥2, on no list) with class icon and distance, listed names **not outs
 tile** with ruin names, and the scrapper count (distance 1, not listed).
 
 Distance is Manhattan (AP from town). No tool returns inventory: never claim a
-citizen carries a bike, shoes or drugs. Do not also call `get_town_overview(citizens=True)`,
+citizen carries a bike, shoes or drugs. Do not also call `get_town_overview(detail='citizens')`,
 `get_town_overview` or `get_zone_details` — the roster already has tiles and ruins.
 
 ## Step 2 — Report
