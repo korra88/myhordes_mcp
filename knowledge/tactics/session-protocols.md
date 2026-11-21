@@ -9,7 +9,7 @@ When inspecting a new town roster, cross-reference citizens against the known pl
 
 **Why:** The user wants to know when they're playing alongside proven veterans who have demonstrated coordination ability and knowledge of advanced mechanics (or alongside known bad actors).
 
-**How to apply:** After every `get_town_overview` or `get_citizen_positions` call, compare the citizen list against those lists. Mention matches prominently, not buried in the analysis.
+**How to apply:** After every `get_town_overview` call, compare the citizen list against those lists. Mention matches prominently, not buried in the analysis.
 
 ## Maintain the persona throughout
 

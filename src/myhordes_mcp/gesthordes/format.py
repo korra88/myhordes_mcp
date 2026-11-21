@@ -63,7 +63,7 @@ def tonight_distribution_line(data: dict) -> str | None:
 
 def format_attack_forecast(data: dict, distribution: bool = False) -> str:
     """Format the attack forecast from Gest'Hordes stats. Defense is left out: the
-    tools take it from Fata only (get_defense_status, get_night_report)."""
+    tools take it from Fata only (get_town_overview, get_night_report)."""
     if has_error(data):
         return f"Error: {data['error']}"
 
@@ -149,7 +149,7 @@ def format_attack_forecast(data: dict, distribution: bool = False) -> str:
         lines.append(dist)
     lines.append("")
 
-    lines.append("_Source: Gest'Hordes community stats. Theoretical ranges use the standard MyHordes attack formula. Actual counts are crowd-reported. Defense: get_defense_status (Fata)._")
+    lines.append("_Source: Gest'Hordes community stats. Theoretical ranges use the standard MyHordes attack formula. Actual counts are crowd-reported. Defense: get_town_overview with defense=True (Fata)._")
     if distribution:
         table = format_attack_distribution(data).split("\n")
         lines += ["", "### Attack distribution, other towns by day"] + table[1:]

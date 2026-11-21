@@ -23,7 +23,7 @@ Each group shows its best 8 (plus Defensive Focus/Adjustment, water filters and 
 Garbage Dump always) and names the rest on one `+N more` line. Call again with
 `include_all=True` only if one of those named-only buildings belongs in the queue.
 
-Do not call `get_buildings`, `get_bank_inventory` or `get_defense_status` for this.
+Do not call `get_buildings`, `get_bank_inventory` or `get_town_overview(defense=True)` for this.
 
 ## Step 2 — Load phase knowledge
 

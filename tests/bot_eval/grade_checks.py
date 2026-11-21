@@ -68,7 +68,7 @@ check(G.unwrap('{"result": "abc"}') == "abc" and G.unwrap("plain") == "plain")
 check(G.fact_in("1.80", "survivors 1.8 of 2") and G.fact_in("0.00", "0% left") is True)
 check(not G.fact_in("45", "145 and 4.5") and G.fact_in("45", "it is 45."))
 check(G.fact_in("Zorbo", "then zorbo hides") and not G.fact_in("Zor", "Zorbo"))
-check("get_bank_inventory" in G.server_tools()[0] and len(G.server_tools()[0]) == 24, len(G.server_tools()[0]))
+check("get_bank_inventory" in G.server_tools()[0] and len(G.server_tools()[0]) == 22, len(G.server_tools()[0]))
 check("until_day" in G.server_tools()[1])
 
 # ── D1 ──────────────────────────────────────────────────────────────────────

@@ -46,7 +46,7 @@ make advisor     # Claude Code with persona.md + knowledge/tactics/*.md + person
 ```
 
 - *"What's the town status?"* → `get_town_overview`
-- *"Will we survive tonight's attack?"* → `get_defense_status`
+- *"Will we survive tonight's attack?"* → `get_town_overview` with `defense=True`
 - *"Safest path to [-7|5] for Alice and Bob?"* → `find_expedition_path`
 - *"What do I need to bring to reach [-1|15] and back?"* → `plan_expedition_supplies`
 - *"What should we build today?"* → `/build-plan`
@@ -58,10 +58,8 @@ make advisor     # Claude Code with persona.md + knowledge/tactics/*.md + person
 
 | Tool | Source | Description |
 |------|--------|-------------|
-| `get_town_overview` | Fata Morgana | Town snapshot: gate, defense, water, citizens, attack estimate, trapped warnings. Optional `day`. |
-| `get_citizen_positions` | Fata Morgana | Who's inside/outside, where, last known CP, plus death log. Optional `day`. |
+| `get_town_overview` | Fata Morgana | Town snapshot: gate, defense, water, citizens, attack estimate, trapped warnings; `citizens=True` adds positions, CP and the death log, `defense=True` the defense breakdown and attack history. Optional `day`. |
 | `get_citizen_cp` | Fata Morgana (CP log) | Every citizen's Control Points: last and best value seen, with day and zone. |
-| `get_defense_status` | Fata Morgana + Gest'Hordes | Defense breakdown, attack estimates and actual attacks, survival assessment. Optional `day`. |
 | `get_bank_inventory` | Fata Morgana | Bank summary by strategic group (`detail='full'` for every item). Optional `day`. |
 | `get_buildings` | Fata Morgana | Built today / history / available buildings. |
 | `get_build_options` | Fata Morgana | Buildable buildings ranked with def/AP, def/water, def/nuts-and-bolts, bank availability, and the situation (buffer, water ratio, AP budget, multiplier gap). |

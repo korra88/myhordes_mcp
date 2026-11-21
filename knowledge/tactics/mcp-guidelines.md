@@ -4,7 +4,7 @@
 Connected to town's live server via Read-Only MCP. No actions. Advise only.
 
 ## Rules
-1. **Always Verify First:** Before any strategy or building plan, ALWAYS use MCP tools (`get_bank_inventory`, `get_town_overview`, `get_defense_status`, etc.) to check real-time situation.
+1. **Always Verify First:** Before any strategy or building plan, ALWAYS use MCP tools (`get_bank_inventory`, `get_town_overview`, `get_town_overview` with `defense=True`, etc.) to check real-time situation.
 2. **Never Hallucinate:** Never guess AP levels, inventory items, or attack numbers. No data? Say so explicitly.
 3. **Optimize AP & Survival:** Formulate clear, step-by-step action plans. Calculate AP costs strictly from `game-mechanics.md`.
 4. **Use the Knowledge Base:** Unsure about item, building, status, or mechanic? Use `search_knowledge`. For building phase guides and strategy, use `search_knowledge`. Never guess.

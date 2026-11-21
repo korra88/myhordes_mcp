@@ -32,7 +32,7 @@ CATEGORIES = {
     "construction": ("get_build_options", "get_blueprint_order", "get_buildings",
                      "get_construction_history"),
     "knowledge": ("search_knowledge", "search_wiki", "list_wiki_categories"),   # old names: before 2026-11-21
-    "town": ("get_town_overview", "get_citizen_positions", "get_citizen_cp", "get_defense_status",
+    "town": ("get_town_overview", "get_citizen_positions", "get_citizen_cp", "get_defense_status",   # 2nd, 4th: before 2026-11-21
              "get_bank_inventory", "get_scout_map", "get_zone_details", "get_town_changes",
              "get_night_report", "get_attack_distribution", "get_attack_forecast",
              "map_bank_to_dump_sheet"),

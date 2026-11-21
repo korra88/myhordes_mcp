@@ -70,14 +70,14 @@ CASES = [
     ("overview_day6", "get_town_overview", {"day": 6}),
     ("overview_legacy", "get_town_overview", {"town_id": OTHER, "day": 2}),
     ("overview_other", "get_town_overview", {"town_id": OTHER}),
-    ("positions", "get_citizen_positions", {}),
+    ("positions", "get_town_overview", {"citizens": True}),
     ("cp", "get_citizen_cp", {}),
-    ("defense", "get_defense_status", {}),
+    ("defense", "get_town_overview", {"defense": True}),
     ("bank", "get_bank_inventory", {}),
     ("bank_full", "get_bank_inventory", {"detail": "full"}),
     ("bank_legacy", "get_bank_inventory", {"town_id": OTHER, "day": 2}),
     ("bank_other", "get_bank_inventory", {"town_id": OTHER}),
-    ("defense_other", "get_defense_status", {"town_id": OTHER}),
+    ("defense_other", "get_town_overview", {"town_id": OTHER, "defense": True}),
     ("build_options_other", "get_build_options", {"town_id": OTHER}),
     ("zones_legacy", "get_zone_details", {"town_id": OTHER, "day": 3}),
     ("buildings", "get_buildings", {}),
@@ -209,12 +209,12 @@ CASES = [
     ("buildings_other_history", "get_buildings", {"town_id": OTHER, "mode": "history"}),
     ("blueprint_other", "get_blueprint_order", {"town_id": OTHER}),
     ("history_other", "get_construction_history", {"town_id": OTHER}),
-    ("positions_other_day1", "get_citizen_positions", {"town_id": OTHER, "day": 1}),
+    ("positions_other_day1", "get_town_overview", {"town_id": OTHER, "day": 1, "citizens": True}),
     ("overview_other_day5_full", "get_town_overview", {"town_id": OTHER, "day": 5, "detail": "full"}),
     ("bank_day1", "get_bank_inventory", {"day": 1}),
     ("dump_other_empty", "map_bank_to_dump_sheet", {"sheet_items": "\n\n", "town_id": OTHER}),
     ("dump_dupes", "map_bank_to_dump_sheet", {"sheet_items": "Water Ration\nwater ration\nBattery\nLog"}),
-    ("defense_day1", "get_defense_status", {"day": 1}),
+    ("defense_day1", "get_town_overview", {"day": 1, "defense": True}),
     ("path_flash", "find_expedition_path", {"x1": 0, "y1": 0, "x2": -3, "y2": 7, "escape_items": 2, "step_table": True}),
     ("supplies_pickup_kinds", "plan_expedition_supplies", {"waypoints": "4,-3; 1,-5; 1,-10", "pickups": "4,-3: defense; 1,-5: projector; 1,-10: 2 battery", "guardian": True, "slots": 3}),
     ("kill_other_respawn", "plan_kill_route", {"town_id": OTHER, "waypoints": "1,0; 1,-3"}),
@@ -228,10 +228,10 @@ CASES = [
     # Evening (alerts), estimations rebuilt from the archive, town log writing, a repeat
     # after other towns and days (no stale cache across them).
     ("overview_evening", "get_town_overview", {}, {"clock": "23:10"}),
-    ("defense_evening", "get_defense_status", {}, {"clock": "23:10"}),
-    ("positions_evening", "get_citizen_positions", {}, {"clock": "23:10"}),
+    ("defense_evening", "get_town_overview", {"defense": True}, {"clock": "23:10"}),
+    ("positions_evening", "get_town_overview", {"citizens": True}, {"clock": "23:10"}),
     ("overview_noest", "get_town_overview", {}, {"hide": [f"{TOWNS[0][0]}/cache/estimations.json"]}),
-    ("defense_other_noest", "get_defense_status", {"town_id": OTHER},
+    ("defense_other_noest", "get_town_overview", {"town_id": OTHER, "defense": True},
      {"hide": [f"{TOWNS[1][0]}/cache/estimations.json"]}),
     ("townlog_first", "get_town_overview", {}, {"townlog": True}),
     ("townlog_again", "get_town_overview", {}, {"townlog": True}),
@@ -250,12 +250,12 @@ CASES = [
 _REQUIRED = {"map_bank_to_dump_sheet": {"sheet_items": "Water Ration"},
              "find_expedition_path": {"x1": 0, "y1": 0, "x2": 1, "y2": -5},
              "plan_expedition_supplies": {"waypoints": "1,-5"}}
-_TOWN_TOOLS = ["get_bank_inventory", "get_town_overview", "get_citizen_positions", "get_citizen_cp",
-               "get_defense_status", "get_buildings", "get_build_options", "get_blueprint_order",
+_TOWN_TOOLS = ["get_bank_inventory", "get_town_overview", "get_citizen_cp",
+               "get_buildings", "get_build_options", "get_blueprint_order",
                "get_construction_history", "get_town_changes", "get_night_report", "get_expedition_roster",
                "map_bank_to_dump_sheet", "get_scout_map", "find_expedition_path", "plan_expedition_supplies",
                "plan_kill_route", "get_zone_details", "get_attack_forecast"]
-_DAY_TOOLS = ["get_bank_inventory", "get_town_overview", "get_citizen_positions", "get_defense_status",
+_DAY_TOOLS = ["get_bank_inventory", "get_town_overview",
               "get_buildings", "get_scout_map", "find_expedition_path", "plan_kill_route", "get_zone_details"]
 # Name lookup (exact / unique prefix / unique substring / ambiguous), at each lookup site.
 CASES += [
@@ -290,7 +290,7 @@ CASES += [
      {"town_id": V13[0][1], "x": 10, "y": -8, "campers": _v13_name(154), "day": 27, "ap": 2, "defense_items": 1}, {"fixture": "v13"}),
     ("v13_camping_past_day", "plan_camping",
      {"town_id": V13[0][1], "campers": "Korra", "day": 20}, {"fixture": "v13"}),
-    ("v13_positions", "get_citizen_positions", {"town_id": V13[0][1]}, {"fixture": "v13"}),
+    ("v13_positions", "get_town_overview", {"town_id": V13[0][1], "citizens": True}, {"fixture": "v13"}),
 ]
 # Group camping (plan_camping's group engine, docs/group-camping-plan.md) on the same fixture: the
 # Fata plan's group tonight, tomorrow with overrides, a Tamer with a steak, an AP-limited group,

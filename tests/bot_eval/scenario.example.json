@@ -8,12 +8,12 @@
   "turns": [
     {"lang": "en", "text": "How strong is our defense tonight, and is the town safe?"}
   ],
-  "tools_any": ["get_defense_status", "get_town_overview"],
+  "tools_any": ["get_town_overview"],
   "tools_forbidden": ["remember", "forget"],
   "args_required": [],
   "args_forbidden": [{"tool": "get_bank_inventory", "args": {"detail": "full"}}],
   "facts_from": [
-    {"tool": "get_defense_status", "args": {},
+    {"tool": "get_town_overview", "args": {"defense": true},
      "extract": ["Total defense: (\\d+)", "Tonight's attack: (\\d+)–(\\d+)"]}
   ],
   "invariants": ["answer_in_user_language", "no_tool_names"],

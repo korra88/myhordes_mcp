@@ -49,7 +49,7 @@ note "insufficient data — partial close" and continue.
 
 ## Step 3 — Morning state (once)
 
-Call `get_defense_status` for day N's defense and tonight's estimate, for the report.
+Call `get_town_overview(defense=True)` for day N's defense and tonight's estimate, for the report.
 
 ## Step 4 — Append night outcome to day file
 

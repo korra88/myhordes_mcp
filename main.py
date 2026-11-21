@@ -66,14 +66,24 @@ async def get_bank_inventory(day: int = 0, town_id: int = 0, detail: str = "summ
 
 
 @mcp.tool()
-async def get_town_overview(day: int = 0, town_id: int = 0, detail: str = "compact") -> str:
+async def get_town_overview(day: int = 0, town_id: int = 0, detail: str = "compact",
+                            citizens: bool = False, defense: bool = False) -> str:
     """
-    One-call town status snapshot: day, gate, defense total, attack estimate,
-    water supply, citizen positions, deaths count, bank size.
-    Use this single tool for "how is the town", "status", "overview" questions —
-    the default 'compact' answer is complete for those. Do NOT also call
-    get_bank_inventory, get_defense_status or get_citizen_positions unless the
-    user asks specifically about bank contents, defense breakdown or deaths.
+    One-call town status snapshot: day, gate, defense total and how far it is from
+    tonight's attack estimate, water supply, citizens outside with their zone, the
+    citizens TRAPPED outside (zombies > CP), deaths count, bank size. Use it for "how is the town", "status", "overview" questions: the
+    default answer is complete for those.
+
+    Two sections can be added in the SAME call (set what the question needs, nothing else):
+    - citizens=True: every citizen inside / outside with zone, last CP (0 = terrorised),
+      depleted zone "(dried)", "⛺ plan [x|y]" (in a Fata camp plan
+      tonight; details: plan_camping), and the dead with their cause of death. For "who is
+      outside / where / who is camping / who is stuck / who died". For a CP table of the
+      whole town use get_citizen_cp.
+    - defense=True: the defense breakdown (wall, buildings, items and multiplier, guardians,
+      homes, watchmen, temporary bonuses) and the attack history, from Fata only. For
+      "will we survive tonight", "why is our defense so low", "attack history".
+    Do NOT call get_bank_inventory unless the user asks about the bank's contents.
     Data is crowd-sourced by players and may lag behind real-time game state.
 
     Args:
@@ -84,6 +94,8 @@ async def get_town_overview(day: int = 0, town_id: int = 0, detail: str = "compa
                 roster, deaths count and bank size only.
                 'full' — every citizen on its own line plus the complete bank
                 item list and death log; only on explicit user request.
+        citizens: True adds the citizens section (positions, CP, status, deaths).
+        defense: True adds the defense breakdown and the attack history.
     """
     got = await _town(town_id, day)
     if isinstance(got, str):
@@ -94,31 +106,12 @@ async def get_town_overview(day: int = 0, town_id: int = 0, detail: str = "compa
     if not (day and day != data.get("meta", {}).get("day")):
         gh_data = await gesthordes.fetch_stats(tid)
         season_points = gesthordes.extract_season_points(gh_data)
-    return fata.format_town_overview(data, season_points=season_points, detail=detail)
-
-
-@mcp.tool()
-async def get_citizen_positions(day: int = 0, town_id: int = 0) -> str:
-    """
-    Fetches citizen positions from Fata Morgana — who is inside the town,
-    who is outside (and where), and the list of dead citizens with cause of death.
-    Each citizen shows their last known CP (Control Points) when one was read.
-    A position on a depleted zone (no dig left) is marked "(dried)", with a count line.
-    "⛺ plan [x|y]" = the citizen is in a Fata camp plan for tonight on that zone
-    (details: plan_camping).
-    Use this when the user asks who is outside, who is camping, who is on a
-    depleted zone, or about deaths.
-    For a CP table of the whole town use get_citizen_cp instead.
-
-    Args:
-        day: Specific day number to inspect. Use 0 or omit for the current day.
-        town_id: Fata Morgana town ID. Omit for the player's default town.
-    """
-    got = await _town(town_id, day)
-    if isinstance(got, str):
-        return got
-    tid, data = got
-    return fata.format_citizens(data, fata.load_cp_log(tid))
+    out = fata.format_town_overview(data, season_points=season_points, detail=detail)
+    if citizens:
+        out += "\n\n" + fata.format_citizens(data, fata.load_cp_log(tid))
+    if defense:
+        out += "\n\n" + fata.format_defense(data)
+    return out
 
 
 @mcp.tool()
@@ -149,27 +142,6 @@ async def get_citizen_cp(town_id: int = 0) -> str:
              "Last = most recent reading, Max = best ever seen.", ""]
     lines += fata.format_cp_log(fata.load_cp_log(tid), data["citizens"])
     return "\n".join(lines)
-
-
-@mcp.tool()
-async def get_defense_status(day: int = 0, town_id: int = 0) -> str:
-    """
-    Fetches the town defense breakdown and attack estimations from Fata Morgana
-    (Fata only: Gest'Hordes is not used for defense).
-    Includes: total defense, per-source breakdown (wall, buildings, items, guardians,
-    homes, watchmen, temporary bonuses, dead-citizen bonus), item multiplier,
-    tonight's and tomorrow's zombie estimates, and a survival assessment.
-    Use this when the user asks about defense, attack survival, or zombie estimates.
-
-    Args:
-        day: Specific day number to inspect. Use 0 or omit for the current day.
-        town_id: Fata Morgana town ID. Omit for the player's default town.
-    """
-    got = await _town(town_id, day)
-    if isinstance(got, str):
-        return got
-    _, data = got
-    return fata.format_defense(data)
 
 
 @mcp.tool()
@@ -770,7 +742,7 @@ async def get_zone_details(
       the map notes players pinned on Fata's map, and who is outside where.
       Use for "what is out there", "where are the ruins", "notes on the map".
       Its "(dried)" covers ruins only, not plain zones: for who stands on a
-      depleted zone use get_citizen_positions.
+      depleted zone use get_town_overview with citizens=True.
     - item="<name>": the zones where items matching that name lie, nearest first
       (e.g. "wrought iron", "battery"). Use for "where can I find X".
     - x1/y1/x2/y2: every zone of that box, sorted by AP cost, with ruin, items,
@@ -912,10 +884,10 @@ async def get_attack_forecast(town_id: int = 0, distribution: bool = False) -> s
     Shows the theoretical min/max zombie attack range for each day of the game,
     actual attack counts from previous nights, Gest'Hordes community estimates, and
     what other towns faced on the same day (median and middle half of real attacks).
-    No defense here: for defense use get_defense_status (Fata).
+    No defense here: for defense use get_town_overview with defense=True (Fata).
     Use this when the user asks about tonight's expected attack, how the attack
     scales over the game, whether tonight's estimate is high or normal, or wants
-    projected zombie counts (to compare with the defense from get_defense_status).
+    projected zombie counts (to compare with the defense from get_town_overview).
 
     Args:
         town_id: Gest'Hordes map ID. Omit for the player's default town.

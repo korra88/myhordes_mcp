@@ -138,7 +138,7 @@ def format_town_overview(data: dict, season_points: int | None = None, detail: s
             d = deaths[0]
             lines.append(
                 f"## Deaths: {len(deaths)} total — most recent Day {d['day']}: "
-                f"{d['name']} ({d['cause']}). Full list: get_citizen_positions."
+                f"{d['name']} ({d['cause']}). Full list: get_town_overview with citizens=True."
             )
         lines.append(f"## Bank: {len(bank)} item types — contents: get_bank_inventory.")
         return "\n".join(lines)
