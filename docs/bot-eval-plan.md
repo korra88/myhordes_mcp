@@ -1,6 +1,6 @@
 # Bot evaluation suite — plan
 
-Status (2026-11-21): phases 0–2 done and committed; phase 3 committed (6078a46); phase 4 committed (e58207e); phase 5 committed (b16f7a0); phase 6 done 2026-11-20 (judge calibrated, J1/J2 10/10 after reconciliation); phase 7 done 2026-11-20 (baseline Sonnet + Haiku 5.5, hard fails classified, see 6.5); phase 8 done 2026-11-21 (8 extended scenarios, `bot-eval-compare`, first A/B deployed, see 6.6; cheap batch deployed, see 6.7; one camping tool deployed, see 6.8; C4 steps, see 6.9; scout map top counts, see 6.10; memory, see 6.11; primer missing from eval runs + C2/R1, see 6.12). Written so that
+Status (2026-11-21): phases 0–2 done and committed; phase 3 committed (6078a46); phase 4 committed (e58207e); phase 5 committed (b16f7a0); phase 6 done 2026-11-20 (judge calibrated, J1/J2 10/10 after reconciliation); phase 7 done 2026-11-20 (baseline Sonnet + Haiku 5.5, hard fails classified, see 6.5); phase 8 done 2026-11-21 (8 extended scenarios, `bot-eval-compare`, first A/B deployed, see 6.6; cheap batch deployed, see 6.7; one camping tool deployed, see 6.8; C4 steps, see 6.9; scout map top counts, see 6.10; memory, see 6.11; primer missing from eval runs + C2/R1, see 6.12; fewer tools + defense gaps, see 6.13). Written so that
 an agent with no prior context can implement it phase by phase (section 8).
 
 **Changes since the plan was written (2026-11-14), read first.** The server now has **28**
@@ -1020,6 +1020,39 @@ drink while not Thirsty is refused, while Thirsty it only clears the status. `ab
 `primer-c2r1`: C2 1/3 → 0/3 (0.61 → 0.91), R1 0/3 → 0/3 (0.83 → 1.00). ACCEPT.
 
 Cost: bot $2.46 + opus judge $2.07 = $4.53 (3 run files).
+
+### 6.13 Fewer tools: one knowledge search, one attack tool; defense gaps (2026-11-21)
+
+Measured from production (17 turns since 2026-11-18) and the eval runs (503 turns with tool
+calls): `search_knowledge` and `search_wiki` were called together in 12 of the 31 turns that
+searched; `get_attack_distribution` had 0 calls anywhere; `get_zone_details` came next to
+`plan_expedition_supplies` in 41 of 159 supplies turns. Branch `ab-merge-kb`:
+
+- `8782035`: `search_knowledge(query, source, category, limit)` searches the notes, then the
+  wiki (`knowledgebase/search.py`); `search_wiki` and `list_wiki_categories` removed (empty query
+  lists sections and categories). `get_attack_distribution` folded into `get_attack_forecast`
+  (tonight's "other towns on day N: median, middle half" always, the table with
+  `distribution=True`). `plan_expedition_supplies` lists each waypoint (moves, km, ruin,
+  zombies, items). 27 → 24 tools. The grader maps the retired tools to their successors, in
+  calls and in expectations (`grade.RETIRED_TOOLS`, `current_name`, `RENAMED_ARGS`).
+- `cb3a1ff`: `get_defense_status` and `get_town_overview` print the defense's distance from
+  both ends of tonight's estimate. Found by this A/B: D1 answers said "800 more to cover the
+  maximum" for a gap of 1029.
+
+Sonnet, with the primer. A = main `9019c6c` (old tools via `EXTRA_TOOLS`):
+
+| Scenario | A HF · score | B HF · score | runs |
+|---|---|---|---|
+| K2, R1, E1, C1 x3 | 0/12 · 0.84 | 0/12 · 0.88 (C1 0.67 → 0.81) | `ab-A-i` / `ab-I` |
+| D1 x6 (before `cb3a1ff`) | 0/6 · 0.84 | 2/6 · 0.55 | `ab-A-i-d1(b)` / `ab-I-d1(b)` |
+| D1 x3 (after `cb3a1ff`) | 0/3 · 0.89 | 0/3 · 0.86 | `ab-A-i-d1` / `ab-I2` |
+| D2 x3 (after) | — | 0/3 · 0.69 (core runs 0.64-0.69) | `ab-I2` |
+
+Core once (`ab-I-core` vs `sec-core`): 1/18 → 1/18, mean 0.84 → 0.85; D1 0.25 lower, the D1
+failure above. Targets and D1 after the fix: ACCEPT.
+
+Cost: bot $4.50 + opus judge $4.38 = $8.88 (8 run files). Deploy: the three tools out of
+`allowed_tools` in both tiers of the Pi's toml.
 
 ## 7. Gaps found while preparing this (not fixed; candidates)
 
