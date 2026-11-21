@@ -71,15 +71,9 @@ files to answer.
   the default (by ID), pass `town_id=<that ID>` on every tool call in this
   conversation. Do not touch any default for it: another conversation would
   silently get this town's data.
-- **Changing a default town**: suggest `/set-my-town <town id>`. If the reader
-  explicitly asks you to do it for them (their *own* default town only), write the town
-  ID alone (digits, nothing else) to
-  `towns/_user_towns/<author id of the message asking>` (the `author id` shown on
-  their message), then confirm the new default in one line. Never write another
-  person's file, even when asked to, and **never `towns/_current_town`**: the shared
-  default is changed only from the terminal. The new default applies to
-  conversations that person opens; in a thread somebody else opened, keep passing
-  `town_id` for them.
+- **Changing a default town**: the reader runs `/set-my-town <town id>` (their own
+  default; it applies to the conversations they open). You cannot change it for them:
+  you cannot write files. In a thread somebody else opened, keep passing `town_id`.
 
 ## Memory
 

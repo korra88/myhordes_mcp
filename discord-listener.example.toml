@@ -122,22 +122,16 @@ allowed_tools = [
   "mcp__myhordes__log_feedback",
   "mcp__myhordes__remember",
   "mcp__myhordes__forget",
-  # inspect-town and close-day write the town logs. Writes stay in towns/.
-  "Write(./towns/**)",
-  "Edit(./towns/**)",
 ]
-# personal/ holds private notes on other players; answers are public. The shared
-# default town is changed only from the terminal (deny wins over the towns/** allow).
+# personal/ holds private notes on other players; answers are public.
 deny = [
   "Read(./personal/**)",
   "Read(~/.myhordes_mcp/**)",          # the usage stats file (/stats): ids of who used the bot
-  "Write(./towns/_current_town)",
-  "Edit(./towns/_current_town)",
 ]
-# Lifts the baseline deny on writes so the allows above can apply. Acceptable for a
-# few trusted users, given the Write/Edit allows cover only ./towns/** (town logs,
-# per-user default towns). Everybody else goes to [public], which never writes.
-unsafe_allow = ["Write", "Edit"]
+# No file writes (the baseline denies Write/Edit): default towns go through /set-my-town,
+# the town logs are written by the MCP server. Read, Grep and Glob only in these folders
+# (a PreToolUse hook, ../discord_mcp read_allow_hook.py): not towns/, not this file.
+read_allow = ["knowledge", "docs", "prompts"]
 timeout_seconds = 600
 max_budget_usd = 100   # the maximum: on the subscription this is an equivalent, not a charge
 
@@ -189,6 +183,9 @@ allowed_tools = [
 # personal/: private notes on other players. towns/_bot/: the feedback log quotes
 # other readers, sometimes from their DMs.
 deny = [
+  "Read",                              # no file tools at all: everything comes from the MCP tools
+  "Grep",
+  "Glob",
   "Read(./personal/**)",
   "Read(~/.myhordes_mcp/**)",          # the usage stats file (/stats): ids of who used the bot
   "Read(./towns/_bot/**)",
