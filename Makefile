@@ -162,6 +162,14 @@ towns-commit-uninstall: ## Stop the nightly towns-commit timer and remove its un
 	rm -f $(UNIT_DIR)/towns-commit.service $(UNIT_DIR)/towns-commit.timer
 	systemctl --user daemon-reload
 
+# ─── Version and listener config ───
+
+version: ## Print this checkout's version (git tag, commits since, hash; CHANGELOG.md)
+	@$(PYTHON) -c "import sys; sys.path.insert(0, 'src'); from myhordes_mcp.version import version_line; print(version_line())"
+
+check-toml: ## Compare discord-listener.toml allowed_tools with the server's tools, both tiers (TOML=<file>)
+	@.venv/bin/python -W ignore scripts/check_toml.py $(or $(TOML),discord-listener.toml)
+
 # ─── Golden-output tests (offline; fixtures and outputs stay local in tests/golden/) ───
 
 golden: ## Check every tool's output against the recorded goldens (exit 1 on a difference)

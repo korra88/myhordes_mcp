@@ -81,6 +81,13 @@ make advisor     # Claude Code with persona.md + knowledge/tactics/*.md + person
 Every tool takes an optional `town_id`; without it, the default town is used
 (`towns/_current_town`, else `FATAMORGANA_TOWN_ID` in `.env`; the Discord bot first looks for the asking person's own `towns/_user_towns/<discord id>`).
 
+### Versions
+
+Tagged releases (`v0.1.0`, …), [SemVer](https://semver.org): a tool removed or renamed, or
+an argument changed, raises the minor version while the major is 0. Read the **Upgrade
+notes** in [CHANGELOG.md](CHANGELOG.md) before pulling a new version. The server reports
+its version to MCP clients in `serverInfo`; `make version` prints it.
+
 ## Skills
 
 Slash commands for Claude Code (`.claude/commands/`). The advisor also starts them from plain requests.

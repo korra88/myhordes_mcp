@@ -49,7 +49,7 @@ max_public_open = 20
 [[commands]]
 name = "help"
 description = "What the bot can do, with examples"
-reply_file = "prompts/discord-help.md"     # inside claude.cwd, at most 2000 characters
+argv = ["python3", "scripts/help.py"]      # prompts/discord-help.md + the version line; at most 2000 characters
 # ephemeral = true                         # default: only the person who asked sees the answer
 
 [[commands]]

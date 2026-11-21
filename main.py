@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from myhordes_mcp import fata, gesthordes  # noqa: E402
 from myhordes_mcp.bot import store as bot_store  # noqa: E402
 from myhordes_mcp.fata import expedition  # noqa: E402
+from myhordes_mcp.version import version  # noqa: E402
 from myhordes_mcp.fata.expedition import day_budget_error, parse_zones  # noqa: E402
 from myhordes_mcp.knowledgebase import search as kb_search  # noqa: E402
 from myhordes_mcp.utils.fmt import header  # noqa: E402
@@ -20,6 +21,9 @@ from myhordes_mcp.utils.config import CURRENT_TOWN_FILE, FATAMORGANA_TOWN_ID, re
 # See: docs/game-rules-for-external-apps.md
 
 mcp = FastMCP("MyHordes Advisor")
+# FastMCP does not pass a version to the low-level server; its `version` is what clients
+# receive in serverInfo (CHANGELOG.md, "Versioning").
+mcp._mcp_server.version = version()
 
 if not FATAMORGANA_TOWN_ID and not CURRENT_TOWN_FILE.exists():
     print("Warning: no default town (towns/_current_town or FATAMORGANA_TOWN_ID).", file=sys.stderr, flush=True)

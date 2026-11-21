@@ -1,0 +1,91 @@
+# Changelog
+
+What changed in this MCP server, version by version, for anyone who runs it with their own
+client. The **Upgrade notes** of each version list what a client has to change: tools added,
+removed or renamed, arguments changed. Read them before pulling a new version.
+
+## Versioning
+
+Versions are git tags, `vMAJOR.MINOR.PATCH` ([SemVer](https://semver.org)). While the major
+is 0, the tool interface still moves:
+
+- **MINOR** (0.2.0): a tool removed or renamed, an argument removed, renamed or with a new
+  meaning. A client's tool list or prompts may need a change: see the Upgrade notes.
+- **PATCH** (0.1.1): fixes, better output, a new optional argument, a new tool. Nothing to
+  change in a client (a new tool only needs adding to the client's list to be used).
+
+The server reports its version to every MCP client in `serverInfo` (`initialize`):
+`0.1.0` on a tag, `0.1.0+3.gabc1234` three commits after it, `+dirty`/`.dirty` with local
+edits (`src/myhordes_mcp/version.py`). `make version` prints it; the Discord bot shows it at
+the end of `/help`.
+
+Tool outputs are text for a model, not a stable format: their wording can change in any
+version. Do not parse them.
+
+## Unreleased
+
+Nothing yet.
+
+## 0.1.0 — 2026-11-21
+
+First tagged version. 22 tools. Earlier commits had no version: the notes below are for a
+client set up on a commit before this tag.
+
+### Security
+
+- `search_knowledge`: the `section` argument (now `category`) was joined to the
+  `knowledge/` path unchecked, so a crafted value (`../towns/_bot`, an absolute path) made it
+  read any `.md` file the server process can read, outside `knowledge/`. Anyone who can talk
+  to a bot using this tool could ask for it. Fixed: only the names of the folders directly
+  under `knowledge/` and the wiki's categories are accepted. **Update if your bot exposes
+  `search_knowledge`.**
+
+### Upgrade notes
+
+Tools removed, and what replaces them:
+
+| Removed | Use instead |
+|---|---|
+| `get_camping_odds(x, y, citizen, skill, nights, tomb, vest, …)` | `plan_camping(x, y, campers="Name:R4:n2:tomb:vest", …)` |
+| `plan_group_camping(x, y, group, …)` | `plan_camping(x, y, campers="A, B:R2:n1", …)` (same syntax as `group`) |
+| `search_wiki(query, category, limit)` | `search_knowledge(query, source="wiki", category, limit)` |
+| `list_wiki_categories()` | `search_knowledge(query="")` |
+| `get_attack_distribution()` | `get_attack_forecast(distribution=True)` |
+| `get_citizen_positions(day, town_id)` | `get_town_overview(detail="citizens", day, town_id)` |
+| `get_defense_status(day, town_id)` | `get_town_overview(detail="defense", day, town_id)` |
+
+Arguments changed:
+
+- `search_knowledge`: `section` is now `category`; new `source` (`""` = curated notes then
+  wiki, `"notes"`, `"wiki"`) and `limit`. One call searches both sources.
+- `plan_camping` (new): one camper or a group, one night or several (`until_day`); `ap=-1`
+  (default) plans as many AP as needed, `ap=0` none; `nearby=True` lists defensive items on
+  nearby zones; `record=False` for a what-if.
+- `get_town_overview`: `detail` takes `compact` (default), `citizens`, `defense`, `full`.
+
+If your client keeps a list of allowed tools, remove the seven above and add `plan_camping`.
+
+### Changed output
+
+- `find_expedition_path` and `plan_expedition_supplies`: citizens standing on a start zone
+  outside town are listed first, with TRAPPED and the zone's CP reading; the path says when
+  the walked AP exceed the start AP and supplies are needed.
+- `plan_expedition_supplies`: one line per waypoint (moves, km, ruin, zombies, items).
+- `get_town_overview` and its `defense` view: the defense's distance from both ends of
+  tonight's attack estimate.
+- `get_attack_forecast`: what other towns faced on the same day (median, middle half).
+- `get_scout_map`: "Where the zombies are": the likely zoo and the ten highest exact counts
+  with their day; today's counted list sorted by count.
+- `plan_kill_route`: the route's zones estimated at 0 are listed, not left out.
+- `plan_camping`: a group's night as numbered steps (upgrades and items before the hiding
+  order); several nights give each camper's odds of surviving them all.
+- `get_zone_details(item=…)` also matches item tags: `defense`, `defense part`, `heavy`.
+
+## Releasing
+
+1. Move the "Unreleased" entries under a new version heading, with the date; write the
+   Upgrade notes when a tool or an argument changed (MINOR).
+2. Set `RELEASE` in `src/myhordes_mcp/version.py` to the new version (used without git).
+3. Commit, then `git tag -a vX.Y.Z -m "vX.Y.Z"` on that commit, push with `--follow-tags`.
+4. Where the Discord bot runs: pull, `make check-toml`, fix `allowed_tools` if it reports
+   missing or retired tools, restart the listener.

@@ -60,6 +60,10 @@ When user says any of these, invoke the matching skill:
 | `/update-garbage-dump-list` | "update the dump list", "update garbage dump", "refresh the dump sheet", "update the bank items in the spreadsheet", "sync bank to the dump calculator" |
 | `/review-bot-feedback` | "review the bot feedback", "check the bot memory", "what did the bot log", "improve the bot from feedback" |
 
+## Versions
+
+Tags `vX.Y.Z`, rules and Upgrade notes in `CHANGELOG.md` (external clients use the tools: a removed/renamed tool or changed argument = minor bump + Upgrade note). Every tool change goes under "Unreleased". `make version`, `make check-toml` (toml allowed_tools vs server tools).
+
 ## Developer reference
 
 Layout, key files table, tech stack, game source paths: `docs/development.md`. Town logs layout: `docs/town-logs.md`.
