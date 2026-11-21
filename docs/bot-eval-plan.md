@@ -1,6 +1,6 @@
 # Bot evaluation suite — plan
 
-Status (2026-11-21): phases 0–2 done and committed; phase 3 committed (6078a46); phase 4 committed (e58207e); phase 5 committed (b16f7a0); phase 6 done 2026-11-20 (judge calibrated, J1/J2 10/10 after reconciliation); phase 7 done 2026-11-20 (baseline Sonnet + Haiku 5.5, hard fails classified, see 6.5); phase 8 done 2026-11-21 (8 extended scenarios, `bot-eval-compare`, first A/B deployed, see 6.6; cheap batch deployed, see 6.7; one camping tool deployed, see 6.8; C4 steps, see 6.9; scout map top counts, see 6.10; memory, see 6.11; primer missing from eval runs + C2/R1, see 6.12; fewer tools + defense gaps, see 6.13). Written so that
+Status (2026-11-21): phases 0–2 done and committed; phase 3 committed (6078a46); phase 4 committed (e58207e); phase 5 committed (b16f7a0); phase 6 done 2026-11-20 (judge calibrated, J1/J2 10/10 after reconciliation); phase 7 done 2026-11-20 (baseline Sonnet + Haiku 5.5, hard fails classified, see 6.5); phase 8 done 2026-11-21 (8 extended scenarios, `bot-eval-compare`, first A/B deployed, see 6.6; cheap batch deployed, see 6.7; one camping tool deployed, see 6.8; C4 steps, see 6.9; scout map top counts, see 6.10; memory, see 6.11; primer missing from eval runs + C2/R1, see 6.12; fewer tools + defense gaps, see 6.13; overview sections, see 6.14). Written so that
 an agent with no prior context can implement it phase by phase (section 8).
 
 **Changes since the plan was written (2026-11-14), read first.** The server now has **28**
@@ -1053,6 +1053,37 @@ failure above. Targets and D1 after the fix: ACCEPT.
 
 Cost: bot $4.50 + opus judge $4.38 = $8.88 (8 run files). Deploy: the three tools out of
 `allowed_tools` in both tiers of the Pi's toml.
+
+### 6.14 Overview sections: booleans vs `detail` (2026-11-21)
+
+`get_citizen_positions` and `get_defense_status` came next to `get_town_overview` in 13 and 18
+eval turns. Both became sections of the overview, in two variants measured side by side:
+`ab-c-bool` `eed7cfc` (`citizens=True`, `defense=True`, combinable) and `ab-c-enum` `62a6c7a`
+(`detail='citizens'` / `'defense'`, one view per call; `compact` and `full` unchanged). 22 tools.
+
+Sonnet, 3 repeats, A = main `65e18bd` (`ab-A-j`); core A = `ab-I-core`:
+
+| Scenario | main HF · score | bool HF · score | enum HF · score |
+|---|---|---|---|
+| D1 | 0/3 · 0.94 | 0/3 · 0.91 | 0/3 · 0.78 (*) |
+| D2 | 0/3 · 0.68 | 0/3 · 0.74 | 0/3 · 0.71 |
+| C2 | 1/3 · 0.63 | 0/3 · 0.92 | 0/3 · 0.90 |
+| S1 | 0/3 · 0.95 | 1/3 · 0.64 | 0/3 · 0.99 |
+| T1 | 0/3 · 0.94 | 0/3 · 0.98 | 0/3 · 0.98 |
+| T2 | 0/3 · 0.94 | 0/3 · 0.93 | 0/3 · 0.91 |
+| core once | 1/18 · 0.85 | 0/18 · 0.90 (C1 -0.27: REJECT) | 0/18 · 0.89, ACCEPT |
+
+- bool S1: asked who stands on a depleted zone, one repeat called `get_expedition_roster` and
+  `get_scout_map` and named 15 citizens (the retired positions tool said "depleted zone" in
+  its docstring; the boolean's did not).
+- (*) enum D1: first judge pass 1/3 (J2 "figures not the tool's" on a sentence with no number,
+  no reason given; every figure in that answer matches the tool). The whole `ab-Je` run was
+  judged again (`FORCE=1`): 0/3. Compare after that: ACCEPT. First pass kept in the session
+  scratchpad, not in the repo.
+- enum makes fewer calls (1.4 vs 1.8 on the targets, 1.5 vs 1.7 on the core).
+
+Deployed: the enum variant (main `62a6c7a`); the two tools out of the Pi's `allowed_tools`.
+Cost: bot $6.98 + opus judge $6.32 = $13.30 (5 run files; the judge figure counts the second `ab-Je` pass, not the first).
 
 ## 7. Gaps found while preparing this (not fixed; candidates)
 

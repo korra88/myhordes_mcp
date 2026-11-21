@@ -97,9 +97,7 @@ mcp_config = ["discord-listener.mcp.json"]   # copy from discord-listener.mcp.ex
 allowed_tools = [
   "mcp__myhordes__get_bank_inventory",
   "mcp__myhordes__get_town_overview",
-  "mcp__myhordes__get_citizen_positions",
   "mcp__myhordes__get_citizen_cp",
-  "mcp__myhordes__get_defense_status",
   "mcp__myhordes__get_buildings",
   "mcp__myhordes__get_build_options",
   "mcp__myhordes__get_blueprint_order",
@@ -152,9 +150,7 @@ mcp_config = ["discord-listener.mcp.json"]
 allowed_tools = [
   "mcp__myhordes__get_bank_inventory",
   "mcp__myhordes__get_town_overview",
-  "mcp__myhordes__get_citizen_positions",
   "mcp__myhordes__get_citizen_cp",
-  "mcp__myhordes__get_defense_status",
   "mcp__myhordes__get_buildings",
   "mcp__myhordes__get_build_options",
   "mcp__myhordes__get_blueprint_order",
