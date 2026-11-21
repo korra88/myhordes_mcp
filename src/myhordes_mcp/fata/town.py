@@ -107,6 +107,7 @@ def format_town_overview(data: dict, season_points: int | None = None, detail: s
         "",
         "## Attack Estimation",
         f"  Tonight: {tonight}",
+        *(gap_lines(defense["total"], today_est) if isinstance(defense.get("total"), int) else []),
         f"  Tomorrow: {tomorrow}",
         "",
         "## Water",
@@ -225,6 +226,22 @@ def format_citizens(data: dict, cp_log: dict | None = None) -> str:
     return "\n".join(lines)
 
 
+def gap_lines(total: int, est: dict) -> list[str]:
+    """'  Defense vs tonight: 214 short of the minimum (5462), 1029 short of the maximum (6277).'
+    Answers that said how much defense was missing worked out the second number themselves and
+    got it wrong ('800 to cover the maximum' for 1029: bot eval D1, 2026-11-21)."""
+    lo, hi = est.get("min"), est.get("max")
+    if not est or lo is None or hi is None:
+        return []
+
+    def side(bound: int, name: str) -> str:
+        gap = bound - total
+        return (f"{gap} short of the {name} ({bound})" if gap > 0 else
+                f"{-gap} above the {name} ({bound})" if gap < 0 else f"exactly the {name} ({bound})")
+    return [f"  Defense {total} vs tonight: {side(lo, 'minimum')}, {side(hi, 'maximum')}. "
+            "Quote these differences, do not work out others."]
+
+
 def format_defense(data: dict) -> str:
     """Format defense breakdown and attack estimation, from Fata only."""
     if data.get("error"):
@@ -278,6 +295,7 @@ def format_defense(data: dict) -> str:
     lines += [
         "",
         f"Tonight's attack: {tonight}",
+        *gap_lines(total, today_est),
         f"Tomorrow's attack: {tomorrow}",
     ]
 
