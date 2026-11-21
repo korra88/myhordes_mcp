@@ -63,6 +63,25 @@ def _range(e: Estimate) -> str:
     return f"{_fmt(e.min)}–{_fmt(e.max)} (avg {_fmt(e.avg)})"
 
 
+def _clean_lines(clean: list) -> list[str]:
+    """The route's zones estimated at 0, said rather than left out: seen clean today, or clean at
+    an older reading (zombies may have come in since). A reader once took the missing zones of a
+    kill route for clean ones; three of them held 1, 1 and 2 zombies (bot feedback 2026-11-02)."""
+    today = [c for _, c, e in clean if e.kind in ("count", "danger_today") and "today" in e.source]
+    older = [(c, e) for _, c, e in clean if not (e.kind in ("count", "danger_today") and "today" in e.source)]
+    lines = []
+    if today:
+        lines.append(f"Seen clean today ({plural(len(today), 'zone')}, not in the totals): {_zones_text(today)}")
+    if older:
+        by_src: dict = {}
+        for c, e in older:
+            by_src.setdefault(e.source, []).append(c)
+        lines.append(f"Estimated 0 but not seen today ({plural(len(older), 'zone')}, not in the totals; an estimate, "
+                     "not a count: check them on the way): "
+                     + "; ".join(f"{_zones_text(cs)} ({src})" for src, cs in by_src.items()))
+    return lines
+
+
 def analyse_route(data: dict, path: list[Cell]) -> dict:
     """The zones of `path` (town excluded, each counted once on its first step) that hold
     zombies, the ones never visited with no infected neighbour, and totals (zombies, pairs,
@@ -71,7 +90,7 @@ def analyse_route(data: dict, path: list[Cell]) -> dict:
     final = data["meta"].get("live") is False
     zmap = zone_map(data)
     estimate = _estimates(data, zmap, final=final)
-    rows, unknown, banded, seen = [], [], [], set()
+    rows, unknown, banded, clean, seen = [], [], [], [], set()
     for step, cell in enumerate(path, 1):
         if cell == (0, 0) or cell in seen:
             continue
@@ -84,12 +103,15 @@ def analyse_route(data: dict, path: list[Cell]) -> dict:
         elif est.max > 0:
             rows.append({"step": step, "zone": cell, "est": est,
                          "pairs": kill_buckets(est.avg)[0], "singles": kill_buckets(est.avg)[1]})
+        else:
+            clean.append((step, cell, est))
     totals = {}
     for k in ("min", "avg", "max"):
         pb = [kill_buckets(getattr(r["est"], k)) for r in rows]
         totals[k] = {"zombies": sum(int(getattr(r["est"], k) + 0.5) for r in rows),
                      "pairs": sum(p for p, _ in pb), "singles": sum(s for _, s in pb)}
-    return {"rows": rows, "unknown": unknown, "banded": banded, "totals": totals, "zones": len(seen)}
+    return {"rows": rows, "unknown": unknown, "banded": banded, "clean": clean, "totals": totals,
+            "zones": len(seen)}
 
 
 def edge_gap(data: dict, path: list[Cell]) -> str | None:
@@ -682,6 +704,7 @@ def plan_kill_route(data: dict, *, route: str = "", waypoints: list[Cell] | None
                      f"({min(lo['pairs'], hi['pairs'])}–{max(lo['pairs'], hi['pairs'])} pairs, "
                      f"{min(lo['singles'], hi['singles'])}–{max(lo['singles'], hi['singles'])} singles)"),
               "Kill every zombie of every zone: one left alive infects the clean zones around it tonight."]
+    lines += _clean_lines(a["clean"])
     if a["unknown"]:
         lines.append("Never visited, no infected zone known around (counted 0, scout first): "
                      + " ".join(f"{fmt_xy(c)} (step {s})" for s, c in a["unknown"]))
