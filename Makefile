@@ -12,12 +12,13 @@
 #   make bot-eval-expect[-check]  Materialise / check the scenarios' expected facts (tests/bot_eval/freeze.py --expect)
 #   make bot-eval-server ID=7365-d22  Offline MCP server on a fixture, by hand (tests/bot_eval/server.py)
 #   make bot-eval-mcp-config ID=7365-d22 [ARGS="--clock 14:30"]  Print the --mcp-config JSON for claude -p
-#   make bot-eval [SUITE=core] [ONLY=I1,C4] [MODEL=claude-haiku-5-5] [TIER=public|trusted] [LABEL=x] [REPEAT=n]  Run scenarios through the listener's code (calls claude: costs; a person runs it)
+#   make bot-eval [SUITE=core] [ONLY=I1,C4] [MODEL=claude-haiku-5-5] [TIER=public|trusted] [LABEL=x] [REPEAT=n] [BACKEND=agy]  Run scenarios through the listener's code (calls claude, or agy with BACKEND=agy MODEL=gemini-...: costs/quota; a person runs it)
 #   make bot-eval-grade RUN=towns/_eval/runs/<run>.json  Deterministic grader D1-D13 on a run file (no model call; tests/bot_eval/grade.py)
 #   make bot-eval-judge RUN=towns/_eval/runs/<run>.json [ONLY=I1,C4] [FORCE=1] [DRY=1]  LLM judge J1-J6 + score into <run>.graded.json (calls claude-opus-5-5: costs; a person runs it)
 #   make bot-eval-calibrate [ARGS="--sheet FILE"]  Compare the maintainer's hand-graded sheet with the judge (towns/_eval/calibration/; no model call)
 #   make bot-eval-compare A=<run|graded> B=<run|graded> [ONLY=E1,K1] [TARGET=E1,E2]  Per-scenario old -> new + the 6.3 acceptance verdict (no model call; tests/bot_eval/compare.py)
 #   make bot-eval-compare-checks  Unit tests of the compare script (tests/bot_eval/compare_checks.py)
+#   make bot-eval-agy-checks  Unit tests of the agy (Antigravity CLI) stream adapter (tests/bot_eval/agy_checks.py)
 #   make golden       Check every tool's output against the recorded goldens (tests/golden.py)
 
 -include .env
@@ -44,7 +45,7 @@ WIKI_SENTINEL := $(WIKI_DIR)/Data_Apple.txt
 	discord-service-install discord-service-disable discord-service-uninstall \
 	towns-commit towns-commit-install towns-commit-disable towns-commit-uninstall \
 	golden golden-update golden-freeze golden-anyseed bot-memory-migrate bot-eval-freeze \
-	bot-eval-expect bot-eval-expect-check bot-eval-server bot-eval-mcp-config bot-eval bot-eval-grade bot-eval-grade-checks bot-eval-judge bot-eval-calibrate bot-eval-compare bot-eval-compare-checks
+	bot-eval-expect bot-eval-expect-check bot-eval-server bot-eval-mcp-config bot-eval bot-eval-grade bot-eval-grade-checks bot-eval-judge bot-eval-calibrate bot-eval-compare bot-eval-compare-checks bot-eval-agy-checks
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -198,10 +199,11 @@ bot-eval-mcp-config: ## Print the --mcp-config JSON for claude -p (ID=<fixture-i
 
 # Runs with the listener's interpreter (needs the mcp package); never from cron or CI.
 DISCORD_PYTHON ?= ../discord_mcp/.venv/bin/python
-bot-eval: ## Run bot-eval scenarios with claude -p (SUITE=core|extended|all ONLY=I1,C4 MODEL=<full id> TIER=public|trusted LABEL=x REPEAT=n EXTRA_TOOLS=a,b DRY=1)
+bot-eval: ## Run bot-eval scenarios with claude -p (SUITE=core|extended|all ONLY=I1,C4 MODEL=<full id> TIER=public|trusted LABEL=x REPEAT=n EXTRA_TOOLS=a,b DRY=1 BACKEND=agy)
 	@$(DISCORD_PYTHON) tests/bot_eval/run.py --suite "$(or $(SUITE),core)" --label "$(or $(LABEL),run)" \
 		$(if $(ONLY),--only $(ONLY)) $(if $(MODEL),--model $(MODEL)) $(if $(TIER),--tier $(TIER)) \
-		$(if $(REPEAT),--repeat $(REPEAT)) $(foreach t,$(subst $(comma), ,$(EXTRA_TOOLS)),--allow-extra $(t)) $(if $(DRY),--dry-run)
+		$(if $(REPEAT),--repeat $(REPEAT)) $(foreach t,$(subst $(comma), ,$(EXTRA_TOOLS)),--allow-extra $(t)) $(if $(DRY),--dry-run) \
+		$(if $(BACKEND),--backend $(BACKEND))
 
 bot-eval-grade: ## Grade a run file with the deterministic checks D1-D13, no model call (RUN=towns/_eval/runs/<run>.json) -> <run>.graded.json
 	@test -n "$(RUN)" || { echo "usage: make bot-eval-grade RUN=towns/_eval/runs/<run>.json"; exit 2; }
@@ -223,6 +225,9 @@ bot-eval-compare: ## Compare two graded runs per scenario, regressions first, wi
 
 bot-eval-compare-checks: ## Unit tests of the compare script on synthetic graded runs (tests/bot_eval/compare_checks.py)
 	@.venv/bin/python tests/bot_eval/compare_checks.py
+
+bot-eval-agy-checks: ## Unit tests of the agy (Antigravity CLI) stream adapter on synthetic events (tests/bot_eval/agy_checks.py)
+	@.venv/bin/python tests/bot_eval/agy_checks.py
 
 golden-anyseed: ## Golden check with a random string-hash seed (finds set order leaking into outputs)
 	@.venv/bin/python tests/golden.py --any-seed

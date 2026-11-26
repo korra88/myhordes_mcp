@@ -36,6 +36,7 @@ and because the game forbids automated polling.
 | Check them after a tool change | `make bot-eval-expect-check` (exit 1 and a diff when a tool output moved) | no |
 | Look at the setup without calling anything | `make bot-eval DRY=1 SUITE=core` | no |
 | Run | `make bot-eval SUITE=core LABEL=baseline` (Haiku 5.5 on the public tier, Sonnet on trusted, per scenario) | **yes** |
+| Run on another model through the Antigravity CLI | `make bot-eval BACKEND=agy MODEL=gemini-4-neon-medium LABEL=x` (see below) | **yes** (agy quota) |
 | One model for everything | `make bot-eval MODEL=claude-haiku-5-5 TIER=public LABEL=x`; `ONLY=E1,K1 REPEAT=3` for a targeted repeat | yes |
 | Grade deterministically | `make bot-eval-grade RUN=towns/_eval/runs/<run>.json` writes `<run>.graded.json` | no |
 | Judge | `make bot-eval-judge RUN=towns/_eval/runs/<run>.json [ONLY=I1,C4] [FORCE=1] [DRY=1]` | **yes** (Opus, no tools) |
@@ -120,6 +121,29 @@ rules of `bot-eval-plan.md` 6.3 step 5, each PASS or FAIL with the scenarios tha
 every scenario named in `TARGET=E1,E2` free of hard fails in at least 2/3 of its repeats; no score drop above 0.2. A
 change is measured like this: baseline run on `main`, the change, `ONLY=<targets> REPEAT=3` plus the core set once, judge
 both, compare. With n = 1 a result is a direction, not a rate.
+
+## Other models: the Antigravity CLI (`BACKEND=agy`)
+
+`make bot-eval BACKEND=agy MODEL=<id> ...` asks the same scenarios through Google's Antigravity CLI
+(`agy -p`) instead of `claude -p`, so Gemini models (and the Claude models agy also serves) can be
+compared on the same fixtures. `agy models` lists the ids (e.g. `gemini-4-neon-medium`,
+`gemini-3.8-flash-low`, `claude-sonnet-5-5-medium`). The run file has the same shape; grading,
+the judge (still Opus through `claude`) and compare are unchanged. It needs `agy` logged in; it uses
+that account's subscription quota, so the CLI cost column reads $0.
+
+What differs from the deployed path, and why (detail in `tests/bot_eval/agy_backend.py`):
+
+| | `claude -p` (as the listener) | `agy -p` |
+|---|---|---|
+| MCP server | `--mcp-config`, per call | only the global `~/.gemini/config/mcp_config.json`: backed up, rewritten per turn, restored at the end (also on Ctrl-C / SIGTERM). Do not use the Antigravity IDE during a run |
+| Tool schemas | deferred, loaded with ToolSearch | agy lists MCP tools by name only; the tier's tools are written `eager` so the model gets their schemas, as a Claude model has them after ToolSearch |
+| System prompt | `--append-system-prompt` + project CLAUDE.md | `AGENTS.md` in a temporary workspace: the listener's system prompt + CLAUDE.md |
+| Permissions | allowed tools + deny rules + read hook | allow `mcp(myhordes/<tool>)` (+ `read_file(<dir>)` for `read_allow`), deny `command(*)`, `write_file(*)`; a denial fails D2 |
+| Harness prompt | Claude Code's | agy's own (~10.5k tokens, ~60 built-in tools) |
+
+The harness prompts differ, so a Gemini vs Claude gap mixes model and harness: run a Claude model
+through agy too (`MODEL=claude-sonnet-5-5-medium`) and compare it with its `claude -p` run to see how
+much is the harness.
 
 ## Cost
 

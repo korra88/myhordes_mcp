@@ -49,6 +49,7 @@ except ImportError as exc:
     sys.exit(f"cannot import the listener ({exc}). Run with the listener's interpreter: "
              f"{DISCORD_MCP}/.venv/bin/python tests/bot_eval/run.py (make bot-eval does).")
 
+import agy_backend  # noqa: E402
 from mcp_config import mcp_config  # noqa: E402
 from scenario import ScenarioError, load_all  # noqa: E402
 from server import SYNTH_USER, scenario_files  # noqa: E402
@@ -176,8 +177,10 @@ def prompt_files(claude, s: dict, first: bool) -> tuple[list, bool]:
 
 
 def run_turn(claude, s: dict, turn: dict, index: int, session: str, channel: str, now_iso: str,
-             work: Path, dry: bool) -> dict:
-    """One `claude -p` turn of a scenario; the record written to the run file."""
+             work: Path, dry: bool, agy: dict | None = None) -> dict:
+    """One `claude -p` turn of a scenario (or `agy -p` when `agy` is given: {"mcp": GlobalMcpConfig,
+    "conversation": id of the scenario's agy conversation, set by the first turn}); the record
+    written to the run file."""
     first = index == 0
     # The server's inputs: the temporary files and manifest live in `work`, outside towns/.
     files_path = work / f"files-{index}.json"
@@ -218,6 +221,22 @@ def run_turn(claude, s: dict, turn: dict, index: int, session: str, channel: str
     env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     record = {"lang": turn.get("lang", ""), "prompt": prompt, "user_text": turn["text"],
               "resume": not first}
+    if agy is not None:
+        ws = agy_backend.workspace(work, cl, ROOT / "CLAUDE.md")
+        server_cfg = json.loads(config_path.read_text())["mcpServers"]["myhordes"]
+        if dry:
+            record["argv"] = [a if len(a) < 300 else a[:300] + f"...[{len(a)} chars]"
+                              for a in agy_backend.argv(cl.model, agy_backend.permissions(cl),
+                                                        agy.get("conversation"), prompt)]
+            record["agents_md_chars"] = len((ws / "AGENTS.md").read_text(encoding="utf-8"))
+            return record
+        r = agy_backend.run_turn(cl, server_cfg, agy["mcp"], ws, agy.get("conversation"), prompt,
+                                 env, cl.timeout_seconds)
+        if first:
+            agy["conversation"] = r.get("conversation_id")
+        record.update(r)
+        record["manifest"] = manifest_path.read_text(encoding="utf-8") if manifest_path.exists() else None
+        return record
     if dry:
         record["argv"] = [a if len(a) < 300 else a[:300] + f"...[{len(a)} chars]" for a in argv]
         return record
@@ -260,9 +279,10 @@ def run_scenario(config, s: dict, args, repeat: int, now_iso: str) -> dict:
     session = str(uuid.uuid4())
     out = {"id": s["id"], "repeat": repeat, "fixture": s["fixture"], "tier": tier,
            "context": s["context"], "turns": []}
+    agy = {"mcp": args.mcp_file} if args.backend == "agy" else None
     with tempfile.TemporaryDirectory(prefix="bot-eval-run-") as w:
         for i, turn in enumerate(s["turns"]):
-            r = run_turn(claude, s, turn, i, session, CHANNEL, now_iso, Path(w), args.dry_run)
+            r = run_turn(claude, s, turn, i, session, CHANNEL, now_iso, Path(w), args.dry_run, agy)
             out["turns"].append(r)
             if not args.dry_run and not r["ok"]:
                 break   # later turns would resume a session that has no answer
@@ -317,7 +337,13 @@ def main() -> int:
                     help="a tool missing from this machine's discord-listener.toml, as the deployed one has it")
     ap.add_argument("--max-budget", type=float, default=3.0, help="USD per turn, passed as --max-budget-usd")
     ap.add_argument("--dry-run", action="store_true", help="build prompts, argv and configs; no claude call, no file")
+    ap.add_argument("--backend", default="claude", choices=["claude", "agy"],
+                    help="claude = `claude -p` as the listener; agy = Antigravity CLI `agy -p` (needs --model, "
+                         "e.g. gemini-4-neon-medium; see tests/bot_eval/agy_backend.py)")
     args = ap.parse_args()
+    args.mcp_file = None
+    if args.backend == "agy" and not args.model:
+        sys.exit("--backend agy needs --model (list: agy models)")
     if args.repeat < 1:
         sys.exit("--repeat must be >= 1")
     if args.repeat > 1 and not args.only:
@@ -346,7 +372,8 @@ def main() -> int:
         "git_sha": git("rev-parse", "HEAD"), "git_dirty": bool(dirty),
         "git_dirty_files": dirty.splitlines()[:30],
         "model_requested": base.model, "tier_override": args.tier or None,
-        "cli_version": cli_version(),
+        "backend": args.backend,
+        "cli_version": cli_version() if args.backend == "claude" else agy_backend.cli_version(),
         "system_prompt_sha256": {t: sha256(eval_claude(config, t, args.model, allow_extra, args.max_budget)
                                            .system_prompt.encode())
                                  for t in sorted({tier_of(s, args.tier) for s in scenarios})},
@@ -374,23 +401,15 @@ def main() -> int:
             out_path = RUNS / f"{stem}-{n}.json"
             n += 1
     print(f"{'ID':<5}{'lang':<8}{'calls':<7}{'secs':<8}{'out_chars':<10}{'tok in/out/cache':<20}{'cli cost':<10}note")
-    for s in scenarios:
-        now_iso = frozen_time(s["fixture"], s["clock"])
-        for rep in range(1, args.repeat + 1):
-            r = run_scenario(config, s, args, rep, now_iso)
-            results.append(r)
-            if args.dry_run:
-                print(f"{s['id']}: dry run, {len(r['turns'])} turn(s)")
-                for t in r["turns"]:
-                    print(json.dumps({k: t[k] for k in ("argv",)}, ensure_ascii=False, indent=1))
-                    print(t["prompt"])
-                continue
-            print(summary_line(r), flush=True)
-            write_run(out_path, meta, results, None)   # partial runs survive
-
+    if args.backend == "agy" and not args.dry_run:
+        with agy_backend.GlobalMcpConfig() as args.mcp_file:
+            run_all(config, scenarios, args, results, out_path, meta)
+    else:
+        run_all(config, scenarios, args, results, out_path, meta)
     if args.dry_run:
         return 0
     after = real_towns_state()
+
     changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
     guard = {"ok": not changed, "changed": changed[:50]}
     write_run(out_path, meta, results, guard)
@@ -402,6 +421,23 @@ def main() -> int:
               "Nothing in an eval run may write there; check the listener / refresh timers before trusting the run.")
         return 2
     return 0
+
+
+def run_all(config, scenarios: list[dict], args, results: list[dict], out_path, meta: dict) -> None:
+    for s in scenarios:
+        now_iso = frozen_time(s["fixture"], s["clock"])
+        for rep in range(1, args.repeat + 1):
+            r = run_scenario(config, s, args, rep, now_iso)
+            results.append(r)
+            if args.dry_run:
+                print(f"{s['id']}: dry run, {len(r['turns'])} turn(s)")
+                for t in r["turns"]:
+                    print(json.dumps({k: t[k] for k in ("argv", "agents_md_chars") if k in t},
+                                     ensure_ascii=False, indent=1))
+                    print(t["prompt"])
+                continue
+            print(summary_line(r), flush=True)
+            write_run(out_path, meta, results, None)   # partial runs survive
 
 
 def totals_of(results: list[dict], prices: dict) -> dict:
