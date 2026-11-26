@@ -33,6 +33,11 @@ version. Do not parse them.
   is not a supply of the trip (camping water and food, camp items, items to deliver), with an
   example. Measured on the bot eval: models passed the whole rucksack (7) for a camper
   carrying 2 rations. Nothing to change in a client.
+- `get_town_overview` defense: "Guardians" is now "Guardian job" with a note that every
+  figure is defense points (the defense the Guardians in town give, not a head count);
+  watchmen (the night watch, a separate mechanic) are shown only when Fata reports them.
+  Before, a day without the field printed "Watchmen: 0", which the bot quoted as "no
+  watchmen".
 
 ## 0.1.0 — 2026-11-21
 

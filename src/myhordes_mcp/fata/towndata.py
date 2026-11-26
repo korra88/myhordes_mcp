@@ -298,9 +298,12 @@ def _parse_defense(d: dict) -> dict:
         "multiplier": d.get("itemsMul", 1),
         "guardians": d.get("citizenGuardians", 0),
         "homes": d.get("citizenHomes", 0),
-        "watchmen": d.get("watchmen", 0),
-        "temporary": d.get("temp", 0),
     }
+    # Absent in some archived days (7365 d20): no key then, so no "Watchmen: 0" the data never said
+    # (bot eval D1 2026-11-26: the bot quoted it as "no watchmen").
+    if "watchmen" in d:
+        out["watchmen"] = d["watchmen"]
+        out["temporary"] = d.get("temp", 0)
     known = sum(out[k] for k in ("base", "buildings", "upgrades", "items", "guardians", "homes"))
     out["other"] = out["total"] - known
     return out

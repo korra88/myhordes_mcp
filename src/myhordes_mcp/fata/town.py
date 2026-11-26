@@ -102,7 +102,8 @@ def format_town_overview(data: dict, season_points: int | None = None, detail: s
         "## Defense",
         f"  Total: {defense.get('total', '?')}",
         f"  Wall: {defense.get('base', '?')} | Buildings: {defense.get('buildings', '?')} | Items: {defense.get('items', '?')}",
-        f"  Guardians: {defense.get('guardians', '?')} | Homes: {defense.get('homes', '?')} | Other: {defense.get('other', '?')}",
+        f"  Guardian job: {defense.get('guardians', '?')} | Homes: {defense.get('homes', '?')} | Other: {defense.get('other', '?')}",
+        "  (every figure is defense points; Guardian job = defense given by the Guardians in town, not a head count)",
         f"  Multiplier: x{defense.get('multiplier', '?')}",
         "",
         "## Attack Estimation",
@@ -278,19 +279,19 @@ def format_defense(data: dict) -> str:
         f"  Wall base: {defense.get('base', '?')}",
         f"  Buildings: {defense.get('buildings', '?')}",
         f"  Defense items: {defense.get('items', '?')} (x{defense.get('multiplier', '?')} multiplier)",
-        f"  Guardians: {defense.get('guardians', '?')}",
+        f"  Guardian job: {defense.get('guardians', '?')} (defense given by the Guardians in town; points, not a head count)",
         f"  Homes: {defense.get('homes', '?')}",
         f"  Upgrades: {defense.get('upgrades', '?')}",
     ]
 
     other = defense.get("other", 0) or 0
     if "watchmen" in defense:
-        lines.append(f"  Watchmen: {defense['watchmen']}")
+        lines.append(f"  Watchmen (night watch, a separate mechanic from the Guardian job): {defense['watchmen']}")
         lines.append(f"  Temporary bonuses: {defense.get('temporary', 0)}")
         if other - defense["watchmen"] - defense.get("temporary", 0):
             lines.append(f"  Other (unaccounted): {other - defense['watchmen'] - defense.get('temporary', 0)}")
     else:
-        lines.append(f"  Other sources: {other}")
+        lines.append(f"  Other sources: {other} (watchmen and temporary bonuses not in this day's data: included here)")
 
     lines += [
         "",
