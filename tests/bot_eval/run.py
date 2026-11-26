@@ -37,7 +37,8 @@ TOML = ROOT / "discord-listener.toml"
 RUNS = ROOT / "towns" / "_eval" / "runs"
 PRICES = ROOT / "tests" / "bot_eval" / "prices.json"
 PREFIX = "mcp__myhordes__"
-CHANNEL = "myhordes-ai"   # the channel name the prompt shows (the listener uses Discord's own name)
+CHANNEL = "myhordes-ai"
+PROFILES_HEADING = ""     # set in main() from the toml's [profiles] heading (the listener's default otherwise)   # the channel name the prompt shows (the listener uses Discord's own name)
 
 if not (DISCORD_MCP / "listener.py").is_file():
     sys.exit(f"bot-eval needs the private listener repo: {DISCORD_MCP}/listener.py not found "
@@ -204,8 +205,11 @@ def run_turn(claude, s: dict, turn: dict, index: int, session: str, channel: str
                "timestamp": when.isoformat(timespec="seconds"),
                "author": "Tester", "author_id": SYNTH_USER, "content": turn["text"]}
     files, is_memory = prompt_files(cl, s, first)
+    # The asker's profile line, every turn, as Listener.profile_lines + build_prompt paste it.
     prompt = listener.build_prompt([message], first, channel, files=files,
-                                   where=s["context"], memory=is_memory)
+                                   where=s["context"], memory=is_memory,
+                                   profiles={SYNTH_USER: s["profile"]} if s.get("profile") else None,
+                                   profiles_heading=PROFILES_HEADING or listener.PROFILES_HEADING)
     argv = listener.claude_argv(cl, session, not first, settings_path)
     # The maintainer's PC has the project skills (.claude/commands, .claude/skills: build-plan,
     # inspect-town...); the Pi checkout has none, so the deployed bot cannot launch them. Measured
@@ -354,6 +358,9 @@ def main() -> int:
         config = listener.load_config(TOML)
     except listener.ConfigError as exc:
         sys.exit(f"discord-listener.toml: {exc}")
+    global PROFILES_HEADING
+    if getattr(config, "profiles", None) is not None:
+        PROFILES_HEADING = config.profiles.heading
     scenarios = select(args)
     if not scenarios:
         sys.exit("no scenario selected")

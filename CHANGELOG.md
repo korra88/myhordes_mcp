@@ -24,6 +24,23 @@ version. Do not parse them.
 
 ## Unreleased
 
+### Added
+
+The MCP tool interface is unchanged (the `remember` description only says that name,
+skills and free slots have their own commands). New for the Discord bot, all run by the
+listener without a model:
+
+- `scripts/profile.py` and the slash commands `/set-name`, `/set-build`, `/set-slots`,
+  `/profile`, `/profile-clear`: a player's in-game name, SUPER skill levels and free
+  rucksack slots, stored in `towns/_bot/profiles/<discord id>.json`. The job is read from
+  Fata data at render time. `/set-build` and `/set-slots` are also appended (by in-game
+  name, no Discord id) to `towns/<town>/declared-builds.json`. The listener pastes the
+  profile line into the prompt of every turn, threads and DMs (`[profiles]` in the
+  listener config, `../discord_mcp`); `prompts/discord.md` tells the model how to use it.
+- `scripts/night.py` and `/night`: tonight at a glance (defense against the attack
+  estimate, gate, water, who is outside) from one Fata request, no model call.
+- `make profile-checks`: offline checks of both scripts.
+
 ### Changed
 
 - `plan_camping`: a "Getting there" line after the plan: the stay's water is cargo (one

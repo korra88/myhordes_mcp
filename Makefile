@@ -19,6 +19,7 @@
 #   make bot-eval-compare A=<run|graded> B=<run|graded> [ONLY=E1,K1] [TARGET=E1,E2]  Per-scenario old -> new + the 6.3 acceptance verdict (no model call; tests/bot_eval/compare.py)
 #   make bot-eval-compare-checks  Unit tests of the compare script (tests/bot_eval/compare_checks.py)
 #   make bot-eval-agy-checks  Unit tests of the agy (Antigravity CLI) stream adapter (tests/bot_eval/agy_checks.py)
+#   make profile-checks  Checks of scripts/profile.py (player profiles) and scripts/night.py on a frozen fixture (tests/profile_checks.py)
 #   make golden       Check every tool's output against the recorded goldens (tests/golden.py)
 
 -include .env
@@ -45,7 +46,7 @@ WIKI_SENTINEL := $(WIKI_DIR)/Data_Apple.txt
 	discord-service-install discord-service-disable discord-service-uninstall \
 	towns-commit towns-commit-install towns-commit-disable towns-commit-uninstall \
 	golden golden-update golden-freeze golden-anyseed bot-memory-migrate bot-eval-freeze \
-	bot-eval-expect bot-eval-expect-check bot-eval-server bot-eval-mcp-config bot-eval bot-eval-grade bot-eval-grade-checks bot-eval-judge bot-eval-calibrate bot-eval-compare bot-eval-compare-checks bot-eval-agy-checks
+	bot-eval-expect bot-eval-expect-check bot-eval-server bot-eval-mcp-config bot-eval bot-eval-grade bot-eval-grade-checks bot-eval-judge bot-eval-calibrate bot-eval-compare bot-eval-compare-checks bot-eval-agy-checks profile-checks
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -175,6 +176,9 @@ check-toml: ## Compare discord-listener.toml allowed_tools with the server's too
 
 golden: ## Check every tool's output against the recorded goldens (exit 1 on a difference)
 	@.venv/bin/python tests/golden.py
+
+profile-checks: ## Checks of scripts/profile.py (player profiles) and scripts/night.py on a frozen fixture, offline
+	@.venv/bin/python tests/profile_checks.py
 
 golden-update: ## Record the current tool outputs as the goldens (review the change first)
 	@.venv/bin/python tests/golden.py --update

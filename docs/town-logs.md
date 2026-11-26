@@ -18,12 +18,14 @@ towns/
       snapshots/              #   intra-day snapshots for get_town_changes
     citizens-cp.json          # CP log per citizen (last / max), written by the server
     camping-log.json          # who spent which night outside (sure / probable / planned / died), fata/camplog.py
+    declared-builds.json      # builds players declared with /set-build, /set-slots: [{ts, day, name, job, skills, slots}], by in-game name, no Discord id; written by scripts/profile.py (Pi)
     camp-zones.json           # last camp bonus (%) known per zone, written by plan_camping (one camper, tonight)
     daily-log.md              # kept by the server (townlog.py), started from templates/town/;
     day-NN.md                 #   the skills (inspect-town, close-day) add judgment on top
     notes.md
   _bot/                       # Discord bot (docs/discord.md, "Memory and feedback log")
     memory/<discord id>.md    #   one person's facts, DM only (remember/forget tools)
+    profiles/<discord id>.json #  one person's name, skills, free slots, job read at render (/set-name, /set-build, /set-slots; docs/discord.md "Player profile")
     memory.md.migrated        #   the old shared memory, after make bot-memory-migrate
     feedback/                 #   one file per feedback entry, when the log is on
       reviewed/               #   moved here by /review-bot-feedback

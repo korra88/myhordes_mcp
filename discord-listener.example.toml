@@ -68,6 +68,68 @@ required = true                            # a required option is focused right 
 min_value = 1
 max_value = 9999999
 
+[[commands]]
+name = "set-name"
+description = "Set your in-game name"
+argv = ["python3", "scripts/profile.py", "set-name", "--user", "{user}", "{name}"]
+
+[[commands.options]]
+name = "name"
+description = "Your MyHordes name, e.g. Korra"
+type = "string"
+required = true
+max_length = 32
+
+[[commands]]
+name = "set-build"
+description = "Set your SUPER skill levels"
+argv = ["python3", "scripts/profile.py", "set-build", "--user", "{user}", "{skills}"]
+
+[[commands.options]]
+name = "skills"
+description = "Levels 1-4 per group, e.g. S1 U2 P3 E4 R1 (or just E4 R1: the others count 1)"
+type = "string"
+required = true
+max_length = 40
+
+[[commands]]
+name = "set-slots"
+description = "Set your free rucksack slots"
+argv = ["python3", "scripts/profile.py", "set-slots", "--user", "{user}", "{slots}"]
+
+[[commands.options]]
+name = "slots"
+description = "Free slots in your rucksack, bags found included, e.g. 7"
+type = "integer"
+required = true
+min_value = 0
+max_value = 20
+
+[[commands]]
+name = "profile"
+description = "What the bot knows about you (name, job, skills, slots)"
+argv = ["python3", "scripts/profile.py", "show", "--user", "{user}"]
+
+[[commands]]
+name = "profile-clear"
+description = "Delete your profile"
+argv = ["python3", "scripts/profile.py", "clear", "--user", "{user}"]
+
+[[commands]]
+name = "night"
+description = "Tonight at a glance: defense vs attack, gate, water, who is outside"
+# Imports the server code, so it runs with the project's venv; one Fata request (cached).
+argv = [".venv/bin/python", "scripts/night.py", "--user", "{user}"]
+timeout_seconds = 45
+
+# Profiles: the listener runs `render` for the authors of every turn (threads and DMs) and
+# pastes the line above the messages; no output = no line. Details:
+# ../discord_mcp/README.md ("Profiles: one line about each author"), docs/discord.md.
+[profiles]
+render = ["python3", "scripts/profile.py", "render", "--user", "{user}"]
+timeout_seconds = 5
+heading = "Profiles the players set with /set-name, /set-build, /set-slots (game data they gave on purpose; the job is read from Fata):"
+
 # Usage stats: the listener adds one row per Claude turn (ids and numbers, never text) to
 # this SQLite file; the MCP server adds the real Fata requests to the same file (env
 # USAGE_STATS_DB overrides the path there). Read with /stats (the command after set-my-town). Absent = nothing written.

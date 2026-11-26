@@ -227,20 +227,26 @@ def format_citizens(data: dict, cp_log: dict | None = None) -> str:
     return "\n".join(lines)
 
 
-def gap_lines(total: int, est: dict) -> list[str]:
-    """'  Defense vs tonight: 214 short of the minimum (5462), 1029 short of the maximum (6277).'
-    Answers that said how much defense was missing worked out the second number themselves and
-    got it wrong ('800 to cover the maximum' for 1029: bot eval D1, 2026-11-21)."""
+def gap_text(total: int, est: dict) -> str | None:
+    """'Defense 5248 vs tonight: 214 short of the minimum (5462), 1029 short of the maximum (6277).'
+    or None without an estimate."""
     lo, hi = est.get("min"), est.get("max")
     if not est or lo is None or hi is None:
-        return []
+        return None
 
     def side(bound: int, name: str) -> str:
         gap = bound - total
         return (f"{gap} short of the {name} ({bound})" if gap > 0 else
                 f"{-gap} above the {name} ({bound})" if gap < 0 else f"exactly the {name} ({bound})")
-    return [f"  Defense {total} vs tonight: {side(lo, 'minimum')}, {side(hi, 'maximum')}. "
-            "Quote these differences, do not work out others."]
+    return f"Defense {total} vs tonight: {side(lo, 'minimum')}, {side(hi, 'maximum')}."
+
+
+def gap_lines(total: int, est: dict) -> list[str]:
+    """'  Defense vs tonight: 214 short of the minimum (5462), 1029 short of the maximum (6277).'
+    Answers that said how much defense was missing worked out the second number themselves and
+    got it wrong ('800 to cover the maximum' for 1029: bot eval D1, 2026-11-21)."""
+    text = gap_text(total, est)
+    return [f"  {text} Quote these differences, do not work out others."] if text else []
 
 
 def format_defense(data: dict) -> str:

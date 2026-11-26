@@ -22,6 +22,8 @@ FIELDS = {
     "id": (str, None), "fixture": (str, None), "turns": (list, None),
     "suite": (str, "core"), "clock": (str, ""), "tier": (str, "public"), "context": (str, "thread"),
     "memory": (str, ""), "user_town": (int, 0),
+    # the line `scripts/profile.py render` would print for the asker (pasted every turn, thread or DM)
+    "profile": (str, ""),
     "tools_any": (list, []), "tools_forbidden": (list, []),
     "args_required": (list, []), "args_forbidden": (list, []),
     "facts_from": (list, []), "invariants": (list, []),

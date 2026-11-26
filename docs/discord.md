@@ -117,6 +117,12 @@ itself, without Claude (mechanism: `../discord_mcp/README.md`, "Slash commands")
 | --- | --- |
 | `/help` | Fixed English text from `prompts/discord-help.md`: what to ask, with examples. At most 2000 characters. |
 | `/set-my-town <town>` | Sets the caller's default town (`towns/_user_towns/<id>`) through `scripts/set_town.py --user`. Answers with the town name, season and day when `towns/` holds that town, and the previous ID when it changed. |
+| `/set-name <name>` | Stores the caller's in-game name (`scripts/profile.py set-name`): 1-32 letters, digits or `_ - .`. |
+| `/set-build <skills>` | Stores the SUPER levels, e.g. `S1 U2 P3 E4 R1`; case and spaces do not matter, a group left out counts as 1 (`E4 R1`), levels are 1-4. The reply echoes the parsed levels and warns above 4 Power points (a warning, not an error: bonus points exist). |
+| `/set-slots <n>` | Stores the free rucksack slots (0-20), bags found included. |
+| `/profile` | Shows what the bot knows (name, job from Fata, skills, slots) and how to change or clear it. |
+| `/profile-clear` | Deletes the caller's profile file. |
+| `/night` | Tonight at a glance from one Fata request (defense against the estimate, gate, well, bank water, who is outside; under 800 characters), `scripts/night.py` run with the project venv. A person typed it, so the request is allowed; it goes through `fetch_town_data` (cache, usage stats). |
 | `/stats` | Maintainer only (`users = ["<id>"]` on the command; everybody else is refused): bot usage over 24 h / 48 h / 7 d from `~/.myhordes_mcp/usage_stats.sqlite` (turns, sessions, users, tokens, cost estimate, tool calls, real Fata HTTP requests) through `scripts/usage_stats.py`. Ids and numbers only, never message text. Plan: [usage-stats-plan.md](usage-stats-plan.md). |
 | `/new` | DMs only, built into the listener (not in the toml; there whenever `[dm]` is on): starts a fresh DM conversation. Its answer stays visible in the DM, as the start of the new session. |
 
@@ -127,6 +133,38 @@ Without it only `allow_users` may use them; anyone else is told "You are not on 
 file is read once at start); the text is not read by the model, so keep it in step with
 what the bot can do. The server needs the `applications.commands` scope, and the
 Developer Portal must have no Interactions Endpoint URL.
+
+## Player profile
+
+`/set-name`, `/set-build` and `/set-slots` write one file per person,
+`towns/_bot/profiles/<discord id>.json` (only `scripts/profile.py`, on the machine running
+the listener; the model cannot write it):
+
+```json
+{"name": "Korra", "skills": {"S": 1, "U": 2, "P": 3, "E": 4, "R": 1}, "slots": 7,
+ "town_id": 8299, "build_day": 22, "updated": "2026-11-26T18:02:00+01:00"}
+```
+
+- **Per town.** SUPER skills beyond level 1 cost Power points per town, so a build is tied
+  to a town: the person's own (`towns/_user_towns/<id>`), else the shared default town
+  **only if the name is one of its citizens** (latest archived `/towndata`, dead ones count).
+  No match, or no name yet: the profile is saved, `town_id` stays empty and the reply says
+  the build is not recorded in a town log (`/set-my-town`, or `/set-name` first).
+- **Job** is not typed: at render time it is looked up by name (case-insensitive) in the
+  newest archived `/towndata` of the person's town. No Fata request from a command.
+- **Town log.** `/set-build` and `/set-slots` (and `/set-name` when a build exists) append
+  `{ts, day, name, job, skills, slots}` to `towns/<town>/declared-builds.json`, by in-game
+  name, never a Discord id, so past towns can be analysed with the builds people declared.
+  A repeat of the same declaration is not logged twice. `/profile-clear` deletes the profile,
+  not these entries. Pi-only writer, like the other town logs.
+- **In the prompt.** `[profiles]` in `discord-listener.toml` runs
+  `scripts/profile.py render --user {user}` for every author of the turn and the listener
+  pastes the line above the messages, in threads and DMs, both tiers (mechanism:
+  `../discord_mcp/README.md`, "Profiles"). Unlike memory it is not DM-only: it is game data
+  the player gave on purpose. A failing render is skipped and logged (`profile_error=`).
+  Rules for the model: `prompts/discord.md`, "Player profile".
+- **A build for another town** is shown as such in the line; the model asks whether it still
+  holds.
 
 ## Direct messages and long sessions
 
@@ -166,7 +204,7 @@ and the author id (from `LISTENER_USER_ID`, set by the listener) are fixed in th
 server. That is what lets the public tier run without `Write`/`Edit`.
 
 - **Memory** (`memory/<discord id>.md`, one file per person, **DMs only**). Facts a
-  reader asks the bot to keep, e.g. which in-game player they are. Tools `remember` /
+  reader asks the bot to keep (not name, skills or free slots: those are the profile above). Tools `remember` /
   `forget`, refused by the server unless `LISTENER_CONTEXT=dm`. The listener pastes the
   reader's file into the first prompt of a DM session (`[dm] memory_file`), so it costs
   no tool call; threads get no memory. Cap 40 lines, one line per fact. Rules:
