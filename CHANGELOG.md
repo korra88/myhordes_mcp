@@ -24,7 +24,15 @@ version. Do not parse them.
 
 ## Unreleased
 
-Nothing yet.
+### Changed
+
+- `plan_camping`: a "Getting there" line after the plan: the stay's water is cargo (one
+  ration every two days per camper), so the one-way trip is planned with
+  `plan_expedition_supplies(round_trip=False, slots = free slots minus that cargo)`.
+- `plan_expedition_supplies`: the `slots` description says free means minus the cargo that
+  is not a supply of the trip (camping water and food, camp items, items to deliver), with an
+  example. Measured on the bot eval: models passed the whole rucksack (7) for a camper
+  carrying 2 rations. Nothing to change in a client.
 
 ## 0.1.0 — 2026-11-21
 

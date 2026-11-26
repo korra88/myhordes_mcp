@@ -1034,6 +1034,15 @@ def format_group_camping(data: dict, *, x: int | None, y: int | None, group: str
                   if not any(o != nt and o.startswith(nt) for o in zombie_notes)]
         assumed.append("Survival: every camper is assumed to survive each night (one more camping night each "
                        "night after the first). Graves last one night: dug again when needed.")
+    # --- the trip there: the stay's water is cargo (bot eval C1: models passed slots=7 for a camper
+    # with 7 slots and 2 rations to carry, 2/3 of the runs) -------------------------------
+    stay = last - first + 1
+    rations = (stay + 1) // 2
+    lines.append(f"Getting there (if not at the camp yet): a one-way trip. The stay's water is cargo, not a trip "
+                 f"supply: {plural(rations, 'water ration')} per camper for {plural(stay, 'night')} (one every two "
+                 f"days), plus the food for the stay and the camp items. Plan the trip with plan_expedition_supplies"
+                 f"(round_trip=False, slots = the camper's free slots minus that cargo: 7 slots and "
+                 f"{plural(rations, 'ration')} -> slots={7 - rations}).")
     # --- assumptions ---------------------------------------------------------------------
     lines.append("")
     lines.append("Assumptions:")

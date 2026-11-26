@@ -602,6 +602,9 @@ async def plan_expedition_supplies(
         slots: Free rucksack slots at departure (default 5 = base 4 + Enduring level 1,
                which heroes have). The player says their own ("I have 7 slots"): bags,
                trolley and Utility Belt are theirs to add up. Must be at least 1.
+               FREE means minus the cargo that is not a supply of this trip: going to
+               camp, the stay's water and food and the camp items; items to deliver.
+               7 slots and 2 rations for 3 nights of camping -> slots=5.
         pickups: Items to bring back, each at one of the waypoints: "14,2: blueprint;
                  -3,8: 2 defense". After the colon: an item name (the whole
                  name, or its start or a part of it if only one item there fits; else an
