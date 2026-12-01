@@ -7,7 +7,7 @@ Read-only MCP server in Python for **MyHordes** (browser survival game, Eternalt
 ## Hard constraints — never violate
 
 - **Read-only only.** Never implement write/action endpoints (no moving, no taking items, no spending AP). Game has strict anti-botting policies.
-- **No automated polling of the MyHordes API, ever.** Official game rule — see `docs/game-rules-for-external-apps.md`. Towards Fata the only scheduled requests are the two fixed daily refreshes of the active town (`town-refresh.timer`, 00:25 and 01:30 Paris, approved by the Fata developer); every other request must result from a user query. No other cron or background refresh.
+- **No automated polling of the MyHordes API, ever.** Official game rule — see `docs/game-rules-for-external-apps.md`. Towards Fata the only scheduled requests are the two fixed daily refreshes of the active town (`town-refresh.timer`, 00:25 and 01:30 Paris, approved by the Fata developer; skipped with no request once the town has ended: nobody alive, or Fata data >48 h old at our last fetch); every other request must result from a user query. No other cron or background refresh.
 - **No secrets in code.** API keys (`MYHORDES_USER_KEY`, `MYHORDES_APP_KEY`) come from `.env` only. Never hardcode, log, or include in tool responses.
 
 ## Architecture

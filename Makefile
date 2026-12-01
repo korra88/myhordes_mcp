@@ -177,6 +177,9 @@ check-toml: ## Compare discord-listener.toml allowed_tools with the server's too
 golden: ## Check every tool's output against the recorded goldens (exit 1 on a difference)
 	@.venv/bin/python tests/golden.py
 
+refresh-checks: ## Checks of the town-refresh skip rule (ended or stale town: no request), offline
+	@.venv/bin/python tests/refresh_checks.py
+
 profile-checks: ## Checks of scripts/profile.py (player profiles) and scripts/night.py on a frozen fixture, offline
 	@.venv/bin/python tests/profile_checks.py
 

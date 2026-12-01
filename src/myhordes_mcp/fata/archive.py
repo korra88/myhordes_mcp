@@ -15,6 +15,7 @@ import gzip
 import json
 import os
 import re
+import time
 import unicodedata
 from pathlib import Path
 
@@ -73,10 +74,12 @@ def _create_town_dir(town_id: int, town_name: str, season: int | None) -> Path:
 
 def _save_meta(cache_dir: Path, town_id: int, town_name: str,
                season: int | None, current_day: int | None = None):
-    """Write cache metadata so we can match town_id to directory later."""
+    """Write cache metadata so we can match town_id to directory later.
+    With current_day (a live fetch): also when it was fetched (fetched_at, epoch seconds)."""
     meta = {"town_id": town_id, "town_name": town_name, "season": season}
     if current_day is not None:
         meta["current_day"] = current_day
+        meta["fetched_at"] = int(time.time())
     meta_file = cache_dir / "_meta.json"
     meta_file.write_text(json.dumps(meta, indent=2))
 
@@ -143,6 +146,25 @@ def save_towndata(town_id: int, day: int, raw: dict, *, live: bool, current: boo
     if not live:
         _towndata_file(cache_dir, day, live=True).unlink(missing_ok=True)
     return tdir
+
+
+def latest_towndata(town_id: int) -> tuple[dict, float] | None:
+    """The stored /towndata of the town's last-known current day and when it was fetched
+    (epoch seconds: _meta.json fetched_at, else the file's mtime, which a git checkout also
+    moves): what the last live fetch saw. None if nothing is stored."""
+    tdir = _find_town_dir(town_id)
+    meta = read_meta(tdir) if tdir is not None else None
+    day = meta.get("current_day") if meta else None
+    if day is None:
+        return None
+    for live in (True, False):
+        path = _towndata_file(cache_path(tdir), day, live)
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                return json.load(f), meta.get("fetched_at") or path.stat().st_mtime
+        except (OSError, json.JSONDecodeError, EOFError):
+            continue
+    return None
 
 
 def load_towndata(town_id: int, day: int, *, final_only: bool = False) -> dict | None:
