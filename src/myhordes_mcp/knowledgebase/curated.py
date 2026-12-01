@@ -6,6 +6,19 @@ from ..utils.config import PROJECT_ROOT
 
 KNOWLEDGE_DIR = PROJECT_ROOT / "knowledge"
 SECTIONS = 3  # sections returned in full
+# Generated catalogues (one section per game object, scripts/build_ruin_notes.py): every
+# section repeats words like "camping", "dig" and item names, so outside their own section
+# they match by name only (headings and "Other names:" lines). Measured 2026-12-01: matched
+# in full they took the top results for "digging chance", "water ration", "night malus".
+NAME_ONLY = {"ruins"}
+
+
+def _matchable(text: str, md, section: str) -> str:
+    """The part of a file a query is matched against (see NAME_ONLY)."""
+    top = md.relative_to(KNOWLEDGE_DIR).parts[0]
+    if top not in NAME_ONLY or section == top:
+        return text
+    return "\n".join(l for l in text.splitlines() if l.startswith("#") or l.startswith("Other names:"))
 
 
 def search(query: str, section: str = "") -> str:
@@ -41,7 +54,7 @@ def search(query: str, section: str = "") -> str:
     scored = []
     for md in sorted(kb_dir.rglob("*.md")):
         text = md.read_text(encoding="utf-8")
-        low = text.lower()
+        low = _matchable(text, md, section).lower()
         hits = {t: len(re.findall(r"\b" + re.escape(t), low)) for t in terms}
         matched = [t for t, n in hits.items() if n]
         if not matched:
@@ -73,7 +86,7 @@ def search(query: str, section: str = "") -> str:
         if cur:
             blocks.append(cur)
         for b in blocks:
-            low = "\n".join(b).lower()
+            low = _matchable("\n".join(b), md, section).lower()
             hits = {t: len(re.findall(r"\b" + re.escape(t), low)) for t in terms}
             n = sum(1 for v in hits.values() if v)
             if n:

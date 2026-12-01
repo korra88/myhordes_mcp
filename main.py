@@ -930,17 +930,19 @@ def search_knowledge(query: str, source: str = "", category: str = "", limit: in
     Use for: expedition planning (AP/EP, thirst step counter, consumable order), digging
     and dried zones, rucksack slots and heavy items, weapons and kill runs (zoo trimming),
     building priority by game phase, opti-town tactics, wonders, an item's or a
-    building's wiki page. Search before planning a trip that digs, carries items home or
-    kills zombies. When the notes and the wiki disagree, the notes win (checked later).
+    building's wiki page, a map ruin by its name ("Strange Barn": km, camping bonus and
+    places, dig chance, finds). Search before planning a trip that digs, carries items home
+    or kills zombies. When the notes and the wiki disagree, the notes win (checked later).
 
     Args:
         query: Search terms (e.g. "thirst step counter", "rucksack", "heavy defensive
                relay", "weapons" (whole table), "Machete", "water ration poisoned").
                Empty = list the notes' sections and the wiki's categories.
         source: "" (default) = notes then wiki; "notes" or "wiki" for one of them.
-        category: Optional filter: a notes section ("tactics", "buildings") or a wiki
-                  category (items, buildings, ruins, skills, status, distinctions, deaths,
-                  homes, jobs, guide, general, town, events, tutorials). Names only.
+        category: Optional filter: a notes section ("tactics", "buildings", "ruins": with
+                  an item name, which ruins give it) or a wiki category (items, buildings,
+                  ruins, skills, status, distinctions, deaths, homes, jobs, guide, general,
+                  town, events, tutorials). Names only.
         limit: Wiki pages to consider (1-10, default 5): the best in full, the others as
                one line each (search again with the page's name for it).
     """

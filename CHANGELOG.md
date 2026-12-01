@@ -55,6 +55,18 @@ listener without a model:
   watchmen (the night watch, a separate mechanic) are shown only when Fata reports them.
   Before, a day without the field printed "Watchmen: 0", which the bot quoted as "no
   watchmen".
+- `make town-refresh` (the daily timer) makes no request for a town that has ended: nobody
+  alive, or Fata's data already more than 48 hours old at the last fetch
+  (`TOWN_REFRESH_STALE_HOURS`). A user query that brings newer data starts it again. The
+  archive's `_meta.json` now records `fetched_at`. `make refresh-checks`.
+- `search_knowledge` finds a map ruin by name ("Strange Barn", "Citizen's Tent", or its
+  German, French or Spanish name): new notes section `ruins`, one entry per ruin (km,
+  camping bonus and places, dig chance, finds), generated from the game source and Fata's
+  catalogues by `scripts/build_ruin_notes.py`. The wiki has pages for 8 ruins only. Outside
+  `category="ruins"` these entries match by name only; with it, an item name lists the
+  ruins that give it. Nothing to change in a client.
+- Notes: a "Chaos mode and devastated town" section (when each starts, effects, Last Man
+  Standing, what players do), checked in the game code.
 
 ## 0.1.0 — 2026-11-21
 

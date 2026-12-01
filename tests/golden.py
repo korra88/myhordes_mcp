@@ -130,6 +130,9 @@ CASES = [
     ("wiki_categories", "search_knowledge", {"query": ""}),
     ("knowledge_both", "search_knowledge", {"query": "Machete"}),
     ("knowledge_err_category", "search_knowledge", {"query": "x", "category": "nowhere"}),
+    ("knowledge_ruin_name", "search_knowledge", {"query": "Strange Barn", "source": "notes"}),
+    ("knowledge_ruin_item", "search_knowledge", {"query": "Ultra-Rucksack", "category": "ruins", "source": "notes"}),
+    ("knowledge_generic_no_ruins", "search_knowledge", {"query": "digging chance", "source": "notes"}),
     ("knowledge", "search_knowledge", {"query": "heavy defensive relay", "source": "notes", "category": "tactics"}),
     # Audit 2026-10-30 (coverage of the refactor-plan targets): way home without / with other
     # platform levels, scout and flash pathing, detours, pickups, boosters, error texts,

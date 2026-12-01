@@ -53,6 +53,24 @@ Game uses fixed formula to compute theoretical zombie attack range per day. Gest
 
 Ranges from standard 40-citizen town formula. Actual attack each night = random value within window — why Gest'Hordes shows floor and ceiling. When defence between `atk_min_theo` and `atk_max_theo`, outcome probabilistic, not guaranteed.
 
+## Chaos mode and devastated town (end game)
+Overview prints `CHAOS MODE` / devastated. Rules checked in the game code (`NightlyHandler`,
+`TownHandler::devastateTown`); effects from the wiki page "Chaos".
+- **Chaos:** set at the night's end, from day 4 on, when 10 or fewer citizens are alive and at
+  least one of them is in town. Never lifted. Every banished citizen is banished no more.
+  Effects: 10 bank items before the lock (5 normally); theft and pillaging the dead without
+  limit; up to 3 rations from the well with the Pump; homes upgraded without limit; citizens
+  outside show as "outside", no coordinates; complaints count for nothing.
+- **Devastated:** set when an attack leaves nobody alive in town (citizens camping outside may
+  still be alive). The town is in Chaos too, the gate stays open, every home falls back to
+  level 0, the zombies take 20–40 rations from the well each night, camping odds −50%.
+- **Last Man Standing:** given when the town becomes devastated, to one citizen drawn at random
+  among those who died in town that night (attack or radiation), not to a camper outside.
+- **What players do (experience):** with so few citizens, defending the town is no longer
+  practical. Two plans: barricade in your home and try to outlast the others for Last Man
+  Standing, or leave town and camp (`plan_camping`; once the town is devastated, −50%). Either
+  way, take what you need from the bank first (10 items before the lock).
+
 ## Control Points (CP) and Trapped
 
 **Formula:** Each zombie = 1 CP, each citizen = 2 CP. Humans control zone if combined CP ≥ zombie CP. If zombies have more CP, all humans in zone are **Trapped**.
