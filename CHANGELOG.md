@@ -65,6 +65,10 @@ listener without a model:
   catalogues by `scripts/build_ruin_notes.py`. The wiki has pages for 8 ruins only. Outside
   `category="ruins"` these entries match by name only; with it, an item name lists the
   ruins that give it. Nothing to change in a client.
+- `make checks` runs every offline check (goldens, camping, usage stats, bot tools, refresh,
+  profiles, bot-eval grader and compare). `tests/bot_tools.py` had failed since 2026-11-11 with
+  no target to run it: its memory-migration check counted the lines of the real
+  `towns/_bot/memory.md`, migrated that day; it now uses a fixed fixture only.
 - Notes: a "Chaos mode and devastated town" section (when each starts, effects, Last Man
   Standing, what players do), checked in the game code.
 

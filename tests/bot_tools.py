@@ -99,20 +99,22 @@ assert (store.BOT_DIR / "memory" / "222.md").exists() and "mine" not in mem.read
 # migration on a temp copy
 mig = tmp / "migbot"
 mig.mkdir()
-src = Path(__file__).resolve().parent.parent / "towns" / "_bot" / "memory.md"
-(mig / "memory.md").write_text(src.read_text() if src.exists() else "")
-if not src.exists():  # fixture when the real file is absent
-    (mig / "memory.md").write_text(
-        f"# Bot memory\n- 2026-10-16 · {U} · Discord ID {U} is Korra\n"
-        f"- 2026-10-25 · {U} · Korra: when she asks for the town status, also run inspect-town to update the logs\n"
-        f"- 2026-10-26 · {U} · Korra (Guardian): 18 AP\n")
-print(migrate.migrate(mig))
+# A fixed fixture, never the real towns/_bot/memory.md: that file was migrated on the Pi
+# (2026-11-11, now memory.md.migrated) and the line count checked here was its own, so the
+# test failed on the fallback fixture from then on. Three lines, one of them dropped (DROP).
+(mig / "memory.md").write_text(
+    f"# Bot memory\n- 2026-10-16 · {U} · Discord ID {U} is Korra\n"
+    f"- 2026-10-25 · {U} · Korra: when she asks for the town status, also run inspect-town to update the logs\n"
+    f"- 2026-10-26 · {U} · Korra (Guardian): 18 AP\n")
+report = migrate.migrate(mig)
+print(report)
+assert report == "migrated 2 line(s) for 1 user(s), dropped 1.", report
 new = (mig / "memory" / f"{U}.md").read_text()
 assert new.startswith("# Bot memory\n")
 assert "inspect-town" not in new
 assert f"- 2026-10-16 · Discord ID {U} is the player Korra" in new or f"Discord ID {U} is Korra" in new
 assert all(ln.startswith("- 20") and f" · {U} · " not in ln for ln in new.splitlines()[1:]), new
-assert len(new.splitlines()) - 1 == 3, new
+assert len(new.splitlines()) - 1 == 2, new
 assert not (mig / "memory.md").exists() and (mig / "memory.md.migrated").exists()
 before = new
 assert "nothing to migrate" in migrate.migrate(mig)

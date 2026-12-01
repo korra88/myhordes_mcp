@@ -46,7 +46,8 @@ WIKI_SENTINEL := $(WIKI_DIR)/Data_Apple.txt
 	discord-service-install discord-service-disable discord-service-uninstall \
 	towns-commit towns-commit-install towns-commit-disable towns-commit-uninstall \
 	golden golden-update golden-freeze golden-anyseed bot-memory-migrate bot-eval-freeze \
-	bot-eval-expect bot-eval-expect-check bot-eval-server bot-eval-mcp-config bot-eval bot-eval-grade bot-eval-grade-checks bot-eval-judge bot-eval-calibrate bot-eval-compare bot-eval-compare-checks bot-eval-agy-checks profile-checks
+	bot-eval-expect bot-eval-expect-check bot-eval-server bot-eval-mcp-config bot-eval bot-eval-grade bot-eval-grade-checks bot-eval-judge bot-eval-calibrate bot-eval-compare bot-eval-compare-checks bot-eval-agy-checks profile-checks \
+	checks camping-checks usage-stats-checks bot-tools-checks refresh-checks
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -176,6 +177,17 @@ check-toml: ## Compare discord-listener.toml allowed_tools with the server's too
 
 golden: ## Check every tool's output against the recorded goldens (exit 1 on a difference)
 	@.venv/bin/python tests/golden.py
+
+checks: golden bot-tools-checks camping-checks usage-stats-checks refresh-checks profile-checks bot-eval-grade-checks bot-eval-compare-checks ## Every offline check (no request, no model call): run before a commit
+
+camping-checks: ## Checks of the camping odds and plans (plan_camping) on fixtures, offline
+	@.venv/bin/python tests/camping_checks.py
+
+usage-stats-checks: ## Checks of the usage stats writer and /stats report on a temp db, offline
+	@.venv/bin/python tests/usage_stats_checks.py
+
+bot-tools-checks: ## Checks of log_feedback / remember / forget and the memory migration, temp dirs only
+	@.venv/bin/python tests/bot_tools.py
 
 refresh-checks: ## Checks of the town-refresh skip rule (ended or stale town: no request), offline
 	@.venv/bin/python tests/refresh_checks.py
