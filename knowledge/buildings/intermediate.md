@@ -59,6 +59,7 @@ Day 10: Metal Patches, Shredder Wall, War Mill, Battlements, Water Filter + DUV 
 
 - **DUV timing:** Defensive Focus (day 8 in TV, day 10 in CS) — build ASAP to start free vote chain. Each vote level = more defense from multiplier.
 - **Concrete Reinforcement** (day 6, +80 def, A:2.0) — high value per AP, blueprint uncommon.
+- **Small Cemetary** (42 AP, no blueprint): defense = dead citizens × **3** (level 0), × **7** (level 1), × **14** (level 2+); **+10 per dead** more with Coffin Catapult. Every dead citizen counts, wherever and however they died. Grows as the town loses people: with 6 dead, the level 1 → 2 upgrade vote is +42 def. Upgrades come from the daily upgrade vote (Sacrificial Blaze = 2 votes that night).
 - **Metal Patches** (day 10, +35 def, only 15 AP) — best AP ratio in this tier if PB/MS available.
 - **Gas Gun** (see defense-focus.md) can be rushed here if Corrosive Liquid available — CS built it day 7.
 - Observation Platform free votes should complete Lv.4 by end of this phase (+3 AP return discount).

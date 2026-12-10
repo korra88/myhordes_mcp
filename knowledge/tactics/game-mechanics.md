@@ -42,6 +42,8 @@ Every night at 23:59 CET, zombie horde attacks. Town total defense must exceed z
 
 **Corpses left at home rise during the attack — every night, day 1 included** (since 2026-03; before, the night of day 1 → day 2 was skipped). Each dead citizen whose body is still in their house wakes once: about 2 in 3 it kills a random citizen who is in town (citizens outside are safe), else it takes up to 20 rations from the well. With an empty well it always kills. Remove bodies the day they die: throw out (2 AP), water (1 water ration), Cremato-Cue (building, 4 human flesh to the bank) or burn (2 AP + Torch).
 
+**Tortured (red) souls raise the attack.** Each Tortured Soul anywhere in the town's reach (bank, houses, citizens' bags, World Beyond) adds **+4%** zombies to the night's attack, **+2%** once the Soul Purifying Source is level 2 or more. Capped at ×1.2 (Pandemonium: no cap). So 5 red souls = the full +20%. Purify them (Soul Purifying Source / Shaman) or burn one in the Sacrificial Blaze. The watchtower estimate (what Fata and the tools show) already includes this factor: never add it again on top.
+
 ### Attack Scaling Curve (theoretical min/max)
 Game uses fixed formula to compute theoretical zombie attack range per day. Gest'Hordes publishes as `atk_min_theo` and `atk_max_theo`. Use `get_attack_forecast` for full curve. Key observations:
 

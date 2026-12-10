@@ -26,8 +26,8 @@ All built after Underground city (day 17) with surplus AP and rare resources.
 | Pool | 150 | — | TP ×10, SM ×2, MS ×1, WR ×5, HNB ×2, CP ×1, BDG ×2 | `BP-VR` | Distinction |
 | Gallows | 13 | — | PB ×1, Rusty Chain ×1 | `I` | Low cost, banishment tool |
 | Chocolate Cross | 13 | — | PB ×1, Rusty Chain ×1 | `I` | Low cost |
-| Sacrificial Blaze | 20 | — | Tortured Soul ×1, Trestle ×1, TP ×3, Torch ×1 | `T` | Ritual |
-| Coffin Catapult | 85 | — | TP ×5, WI ×15, HNB ×3, Belt ×1, UCB ×2, WiR ×2 | `BP-R` | Fun · no def |
+| Sacrificial Blaze | 20 | — | Tortured Soul ×N, Torch ×N, Trestle ×1, TP ×3 — N = how many times the town has built it (1st: 1+1, 2nd: 2+2 … 10th and later: 10+10) | `T` | Temporary (gone after the night): that night the town gets **2 daily upgrades instead of 1**. Child of Soul Purifying Source. The souls it burns no longer raise the attack (−4% each) |
+| Coffin Catapult | 85 | — | TP ×5, WI ×15, HNB ×3, Belt ×1, UCB ×2, WiR ×2 | `BP-R` | **+10 def per dead citizen**, only with Small Cemetary built (see intermediate.md) |
 
 ## Borderline wonders (some utility)
 
