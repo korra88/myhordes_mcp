@@ -197,6 +197,10 @@ async def get_build_options(town_id: int = 0, include_resources: bool = False, i
     building grouped as water producers / permanent defense / temporary defense /
     utility, each with AP, defense, def/AP, def/water, def/nuts-and-bolts, and
     whether the bank holds its resources (✓ ready, or ⚠ short with have/need).
+    Workshop conversions count: "✓ ready with workshop" names the conversions
+    (planks <-> beams, logs -> planks, scrap -> iron <-> supports) and their AP; the
+    Situation shows the wood and metal the workshop can draw on. Each building is
+    checked alone: two "ready" builds can need the same stock.
     Also lists locked defense/water buildings whose prerequisite is buildable now.
     You decide the order and explain trade-offs; do not recompute these numbers.
 

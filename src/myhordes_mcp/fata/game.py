@@ -7,7 +7,7 @@ Sources: myhordes-docker (v5.0.6) `src/` and docs/source-map.md. Index by topic:
 docs/mechanics-in-code.md.
 
 Sections: zombies · Beyond (CP, Observation Platform, hero skills, EP) · camping · action points,
-EP and thirst · other (kill weapons, scout detection, wind, heavy items, town size).
+EP and thirst · workshop conversions · other (kill weapons, scout detection, wind, heavy items, town size).
 """
 
 import heapq
@@ -618,6 +618,106 @@ def use_second_wind(ap: int, ep: int, max_ap: int, max_ep: int, sw_ap: int, sw_e
     """Second Wind (hero action): (ap, ep, AP wasted). AP up to max (never above), EP even above max."""
     new = max(ap, min(ap + sw_ap, max_ap))
     return new, min(ep + sw_ep, max_ep + sw_ep), sw_ap - (new - ap)
+
+
+# ===========================================================================
+# Workshop conversions
+# ===========================================================================
+
+# RecipeDataService ws003-ws010 (WorkshopType, one item in, one out) and ActionHandler::execute_recipe:
+# raw items become the low form, and the low and high forms turn into each other.
+#   wood:  Quality Log / Rotting Log -> Twisted Plank <-> Patchwork Beam
+#   metal: Scrap Metal -> Wrought Iron <-> Metal Support
+#   sheet: Sheet Metal (parts) -> Sheet Metal
+# Each conversion costs 3 AP, 1 less with a saw in the worker's bag (Saw, or the Improvised Saw that
+# breaks 15% of the time), 1 less once the Factory (small_factory_#00) is built.
+class WorkshopChain(NamedTuple):
+    label: str
+    raws: tuple[str, ...]
+    low: str
+    high: str | None
+
+
+WORKSHOP_CHAINS = (
+    WorkshopChain("wood", ("Quality Log", "Rotting Log"), "Twisted Plank", "Patchwork Beam"),
+    WorkshopChain("metal", ("Scrap Metal",), "Wrought Iron", "Metal Support"),
+    WorkshopChain("sheet metal", ("Sheet Metal (parts)",), "Sheet Metal", None),
+)
+WORKSHOP_AP = 3
+FACTORY = "Factory"
+
+
+def workshop_ap(factory: bool) -> tuple[int, int]:
+    """AP of one conversion: (with a saw, without), the Factory counted."""
+    base = WORKSHOP_AP - (1 if factory else 0)
+    return base - 1, base
+
+
+def workshop_cover(need: dict[str, int], have: dict[str, int]) -> tuple[list, list]:
+    """What the workshop adds to the bank for one build.
+
+    Returns (conversions, short): conversions [(from, to, count)] with the fewest conversions
+    (a raw item into the high form counts two), and short [(name, in bank, needed, from workshop)]
+    for what stays missing after them. Resources outside the chains are short as in the bank."""
+    conversions: list[tuple[str, str, int]] = []
+    short: list[tuple[str, int, int, int]] = []
+    chained = set()
+    for ch in WORKSHOP_CHAINS:
+        chained.update((ch.low, ch.high) if ch.high else (ch.low,))
+        n_low, h_low = need.get(ch.low, 0), have.get(ch.low, 0)
+        n_high = need.get(ch.high, 0) if ch.high else 0
+        h_high = have.get(ch.high, 0) if ch.high else 0
+        raw_left = {r: max(0, have.get(r, 0) - need.get(r, 0)) for r in ch.raws}
+        d_low, d_high = max(0, n_low - h_low), max(0, n_high - h_high)
+        e_low, e_high = max(0, h_low - n_low), max(0, h_high - n_high)
+        got_low = got_high = 0
+
+        def from_raw(count: int, to_high: bool) -> int:
+            done = 0
+            for r in ch.raws:
+                k = min(count - done, raw_left[r])
+                if k:
+                    raw_left[r] -= k
+                    conversions.append((r, ch.low, k))
+                    if to_high:
+                        conversions.append((ch.low, ch.high, k))
+                    done += k
+            return done
+
+        if ch.high:
+            k = min(d_high, e_low)              # spare low -> high
+            if k:
+                conversions.append((ch.low, ch.high, k))
+                got_high += k
+            k = min(d_low, e_high)              # spare high -> low
+            if k:
+                conversions.append((ch.high, ch.low, k))
+                got_low += k
+        got_low += from_raw(d_low - got_low, False)            # raw -> low: 1 conversion
+        if ch.high:
+            got_high += from_raw(d_high - got_high, True)      # raw -> low -> high: 2
+        if n_low > h_low:
+            if got_low < d_low:
+                short.append((ch.low, h_low, n_low, got_low))
+        if ch.high and n_high > h_high and got_high < d_high:
+            short.append((ch.high, h_high, n_high, got_high))
+    for name, amount in need.items():
+        if name not in chained and have.get(name, 0) < amount:
+            short.append((name, have.get(name, 0), amount, 0))
+    merged: dict[tuple[str, str], int] = {}
+    for src, dst, k in conversions:
+        merged[(src, dst)] = merged.get((src, dst), 0) + k
+    return [(src, dst, k) for (src, dst), k in merged.items()], short
+
+
+def workshop_stock(have: dict[str, int]) -> list[tuple[WorkshopChain, int, dict[str, int]]]:
+    """Per chain: (chain, units the workshop can turn into either form, {item: count in bank})."""
+    out = []
+    for ch in WORKSHOP_CHAINS:
+        names = ch.raws + ((ch.low, ch.high) if ch.high else (ch.low,))
+        counts = {n: have.get(n, 0) for n in names if have.get(n, 0)}
+        out.append((ch, sum(counts.values()), counts))
+    return out
 
 
 # ===========================================================================

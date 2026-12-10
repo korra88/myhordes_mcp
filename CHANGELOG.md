@@ -65,6 +65,16 @@ listener without a model:
   catalogues by `scripts/build_ruin_notes.py`. The wiki has pages for 8 ruins only. Outside
   `category="ruins"` these entries match by name only; with it, an item name lists the
   ruins that give it. Nothing to change in a client.
+- `get_build_options` counts workshop conversions (planks <-> beams, logs -> planks, scrap ->
+  iron <-> supports, sheet metal parts): a building the bank covers once converted shows
+  "✓ ready with workshop" with the conversions and their AP (3 each, -1 with a saw, -1 with the
+  Factory), no longer "⚠ short: Patchwork Beam 0/5". A new Situation line gives the wood and
+  metal stock. Rules checked in the game source (`fata/game.py`, `make workshop-checks`). Nothing
+  to change in a client.
+- Knowledge notes: red souls raise the attack (+4% each, +2% with the Soul Purifying Source
+  level 2+, up to x1.2; Fata's estimate already includes it), the Sacrificial Blaze (2 upgrade
+  votes that night; the Nth build costs N souls and N torches), the Small Cemetary (3/7/14 def
+  per dead by level, +10 with the Coffin Catapult).
 - Knowledge notes follow two game rule changes found in the game source (March 2026): a
   body left at home rises during the attack every night, the first one included; with the
   Small Trebuchet built, watchmen can no longer be Terrorised by the watch.

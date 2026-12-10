@@ -4,7 +4,7 @@ Deterministic numbers for the build-plan and building-report skills, so the
 model reasons over a ranked list instead of doing arithmetic.
 """
 
-from .game import MAX_AP
+from .game import FACTORY, MAX_AP, workshop_ap, workshop_cover, workshop_stock
 from .bank import _CLEAN_WATER, _sum_items, defense_count, totals
 from ..gesthordes.format import at_day, atk_series, has_error
 from .buildings import (WATER_FILTERS, has_blueprint, is_buildable, upgrades_by_day,
@@ -39,11 +39,13 @@ def _ratio(defense: int, cost: int) -> float | None:
 
 
 def _option(b: dict, have: dict[str, int]) -> dict:
-    """Score one unbuilt building against the bank."""
+    """Score one unbuilt building against the bank, workshop conversions included."""
     res = b.get("resources") or []
-    short = [(r["name"], have.get(r["name"], 0), r["amount"]) for r in res
-             if have.get(r["name"], 0) < r["amount"]]
-    need = {r["name"]: r["amount"] for r in res}
+    need: dict[str, int] = {}
+    for r in res:
+        need[r["name"]] = need.get(r["name"], 0) + r["amount"]
+    in_bank = all(have.get(n, 0) >= a for n, a in need.items())
+    conversions, short = ([], []) if in_bank else workshop_cover(need, have)
     # Heaviest draw on the bank: the resource this build uses the biggest share of.
     draw = None
     for name, amount in need.items():
@@ -58,8 +60,9 @@ def _option(b: dict, have: dict[str, int]) -> dict:
         "defense": b["defense"],
         "temporary": bool(b["temporary"]),
         "resources": res,
-        "short": short,
+        "short": short,             # [(name, in bank, needed, from workshop)]
         "ready": not short,
+        "conversions": conversions,  # [(from, to, count)]: ready only with these
         "def_per_ap": _ratio(b["defense"], b["ap_cost"]),
         "def_per_water": _ratio(b["defense"], need.get(WATER_RATION, 0)),
         "def_per_hnb": _ratio(b["defense"], need.get(NUTS_AND_BOLTS, 0)),
@@ -125,6 +128,9 @@ def build_options(data: dict, include_private: bool = False) -> dict:
         "focus_buildable": bool(focus and is_buildable(focus)),
         "focus_parent": focus.get("parent_name") if focus else None,
         "jerrycans": have.get(JERRYCAN, 0),
+        "workshop": workshop_stock(have),
+        "workshop_ap": workshop_ap(any(b["name"] == FACTORY and b["built"] for b in data["buildings"])),
+        "factory": any(b["name"] == FACTORY and b["built"] for b in data["buildings"]),
         "options": options,
         "chains": chains,
     }
@@ -136,7 +142,13 @@ def _res_text(o: dict) -> str:
     return ", ".join(f"{r['name']} {r['amount']}" for r in o["resources"])
 
 
-def _option_line(o: dict) -> str:
+def _conversions_text(conversions: list, ap: tuple[int, int]) -> str:
+    n = sum(k for _, _, k in conversions)
+    steps = ", ".join(f"{k} {src} → {dst}" for src, dst, k in conversions)
+    return f"{steps} ({plural(n, 'conversion')}, {n * ap[0]}–{n * ap[1]} AP)"
+
+
+def _option_line(o: dict, ap: tuple[int, int]) -> str:
     bits = [f"{o['ap']} AP"]
     if o["defense"]:
         bits.append(f"+{o['defense']} def")
@@ -146,13 +158,19 @@ def _option_line(o: dict) -> str:
             ratios.append(f"{label} {o[key]:g}")
     if ratios:
         bits.append(" · ".join(ratios))
-    if o["ready"]:
+    if o["ready"] and o["conversions"]:
+        status = "✓ ready with workshop: " + _conversions_text(o["conversions"], ap)
+    elif o["ready"]:
         status = "✓ ready"
         if o["heaviest_draw"] and o["heaviest_draw"][3] >= 0.5:
             name, need, stock, share = o["heaviest_draw"]
             status += f" (uses {need}/{stock} {name}, {share:.0%})"
     else:
-        status = "⚠ short: " + ", ".join(f"{n} {h}/{need}" for n, h, need in o["short"])
+        status = "⚠ short: " + ", ".join(
+            f"{n} {h}/{need}" + (f" (+{w} via workshop)" if w else "") for n, h, need, w in o["short"])
+        if o["conversions"]:
+            n = sum(k for _, _, k in o["conversions"])
+            status += f" · workshop: {plural(n, 'conversion')} for the wood/metal"
     line = f"  {o['name']} — " + ", ".join(bits) + f" — {status}"
     if "after" in o:
         line += f" — after {o['after']} (chain {o['chain_ap']} AP, +{o['chain_def']} def)"
@@ -197,6 +215,12 @@ def format_build_options(data: dict, include_resources: bool = False, include_al
                      + (f" ≥{DEFENSE_ITEM_THRESHOLD} → multiplier gap, highest-leverage build" if gap else ""))
     if p["jerrycans"] >= JERRYCANS_FOR_FILTER:
         lines.append(f"  {p['jerrycans']} {JERRYCAN} in bank → water filter/purifier worth it")
+    stock = [f"{ch.label} {units} (" + ", ".join(f"{n} {c}" for n, c in counts.items()) + ")"
+             for ch, units, counts in p["workshop"] if units]
+    lo, hi = p["workshop_ap"]
+    lines.append("  Workshop stock (each unit can become either form): " + (" · ".join(stock) if stock else "none")
+                 + f" · conversion {lo}–{hi} AP each ({lo} with a saw"
+                 + (", Factory built)" if p["factory"] else "; Factory not built: −1 AP)"))
     lines.append("")
 
     opts = p["options"]
@@ -213,13 +237,15 @@ def format_build_options(data: dict, include_resources: bool = False, include_al
     for title, items, key in groups:
         if not items:
             continue
-        ready = sum(o["ready"] for o in items)
-        lines.append(f"### {title} — {len(items)} buildable, {ready} with resources in bank")
+        ready = sum(o["ready"] and not o["conversions"] for o in items)
+        via = sum(o["ready"] and bool(o["conversions"]) for o in items)
+        lines.append(f"### {title} — {len(items)} buildable, {ready} with resources in bank"
+                     + (f", {via} more with workshop conversions" if via else ""))
         ranked = sorted(items, key=key)
         shown = ranked if include_all else (ranked[:TOP_PER_GROUP]
                                             + [o for o in ranked[TOP_PER_GROUP:] if o["name"] in ALWAYS_SHOWN])
         for o in shown:
-            lines.append(_option_line(o))
+            lines.append(_option_line(o, p["workshop_ap"]))
             if include_resources:
                 lines.append(f"      needs: {_res_text(o)}")
         if len(ranked) > len(shown):
@@ -232,13 +258,14 @@ def format_build_options(data: dict, include_resources: bool = False, include_al
     if p["chains"]:
         lines.append("### Next step — defense/water/multiplier unlocked by a buildable prerequisite")
         for o in sorted(p["chains"], key=lambda o: -(o["chain_def"] / o["chain_ap"] if o["chain_ap"] else 0)):
-            lines.append(_option_line(o))
+            lines.append(_option_line(o, p["workshop_ap"]))
             if include_resources:
                 lines.append(f"      needs: {_res_text(o)}")
         lines.append("")
 
     lines.append("Blueprint-locked buildings are omitted. Ratios: defense per AP / per water ration / per "
-                 "nuts-and-bolts used. 'uses X/Y' flags builds taking ≥50% of a resource's bank stock.")
+                 "nuts-and-bolts used. 'uses X/Y' flags builds taking ≥50% of a resource's bank stock. "
+                 "'ready with workshop' counts each build alone: two builds can need the same planks or metal.")
     return "\n".join(lines)
 
 

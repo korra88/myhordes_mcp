@@ -45,6 +45,7 @@ How to move or add one rule:
 | Kill weapons and pairs / singles | `Weapon`, `WEAPONS`, `state_cap`, `kill_buckets` | `kills` |
 | Scout with Camouflage Vest detection chance | `scout_detection` | `pathing` |
 | Wind refill of depleted zones | `WIND_REFILL`, `WIND_DISTANCE`, `WIND_NOT_DEPLETED`, `wind_refill_chance` | `zones` |
+| Workshop conversions (`RecipeDataService` ws003-ws010, `ActionHandler::execute_recipe`): logs -> plank <-> beam, scrap -> iron <-> support, sheet parts -> sheet; 3 AP, -1 saw, -1 Factory | `WorkshopChain`, `WORKSHOP_CHAINS`, `WORKSHOP_AP`, `FACTORY`, `workshop_ap`, `workshop_cover`, `workshop_stock` | `planning` (`get_build_options`) |
 | Heavy items (one per citizen, Guardian two, group CP -2) | `heavy_cap`, `GUARDIAN_CP_LOSS` | `pickups` |
 | Town size before the first attack | `TOWN_SIZE` | `town.roster_line` |
 
