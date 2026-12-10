@@ -50,6 +50,7 @@ Day 5: Armour Plating v2, Great Pit (unlock tree), Slip 'n' Slide
 ## Notes
 
 - Soul Purifying Source free votes: town gets 3 free upgrade votes in days 1-3. Max level ASAP.
+- **Purified souls are permanent defense**: each soul purified adds +5 def, **+10** once the Soul Purifying Source is level 1+, **+20** at level 3+ (game source: BuildingActionListener). Fata's defense breakdown shows the total as "Purified souls". The bonus is fixed when the soul is purified (the level at that moment counts): a soul purified at level 0 gives 5 for the rest of the game, at level 3 gives 20. A red soul kept in town raises the attack (+4% each) meanwhile. Town 8460 day 8: 8 souls × 20 = 160 def.
 - Observation Platform free votes start day 3-4 and continue to Lv.4 (3 AP return discount for returning citizens).
 - Great Pit costs 70 AP but unlocks Old-school traps + Spiked pit immediately — worth it day 4-5.
 - Slip 'n' Slide: best early def-per-AP with no blueprint. Build day 5 if resources allow.
