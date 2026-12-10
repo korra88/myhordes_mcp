@@ -40,6 +40,8 @@ Every night at 23:59 CET, zombie horde attacks. Town total defense must exceed z
 
 **Unfilled towns:** Town that has not had 40 citizens join by midnight of day 1 — attack skipped entirely. The dead count: a town on day 2+ has started for good, whatever the number alive. Tools print it ("40 citizens (34 alive, 6 dead) — town started"). No AP refresh, no status reset, no status progression (thirst, infection, etc.). Day extends 24 hours. Repeats until town fills.
 
+**Corpses left at home rise during the attack — every night, day 1 included** (since 2026-03; before, the night of day 1 → day 2 was skipped). Each dead citizen whose body is still in their house wakes once: about 2 in 3 it kills a random citizen who is in town (citizens outside are safe), else it takes up to 20 rations from the well. With an empty well it always kills. Remove bodies the day they die: throw out (2 AP), water (1 water ration), Cremato-Cue (building, 4 human flesh to the bank) or burn (2 AP + Torch).
+
 ### Attack Scaling Curve (theoretical min/max)
 Game uses fixed formula to compute theoretical zombie attack range per day. Gest'Hordes publishes as `atk_min_theo` and `atk_max_theo`. Use `get_attack_forecast` for full curve. Key observations:
 
@@ -113,6 +115,7 @@ Coordinates use `|` as separator (e.g. `[4|5]`), which breaks markdown table for
 
 ## Watchmen
 Citizens join "Watch" to add personal defense points to town total. Heavily risks their lives (injury, terror, death). Bank resources sacred — calculate carefully before equipping Watchmen.
+- **Small Trebuchet built → watchmen can no longer be Terrorised by the watch** (since 2026-03). They can still be wounded or die.
 
 ## Hero Professions & Town Roles
 6 hero classes: Guardian, Scavenger, Scout, Survivalist, Tamer, Technician. Each has unique abilities, starting equipment, dedicated building. Residents are non-heroes with fewer skills, no Heroic Actions.

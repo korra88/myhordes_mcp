@@ -65,6 +65,9 @@ listener without a model:
   catalogues by `scripts/build_ruin_notes.py`. The wiki has pages for 8 ruins only. Outside
   `category="ruins"` these entries match by name only; with it, an item name lists the
   ruins that give it. Nothing to change in a client.
+- Knowledge notes follow two game rule changes found in the game source (March 2026): a
+  body left at home rises during the attack every night, the first one included; with the
+  Small Trebuchet built, watchmen can no longer be Terrorised by the watch.
 - `make checks` runs every offline check (goldens, camping, usage stats, bot tools, refresh,
   profiles, bot-eval grader and compare). `tests/bot_tools.py` had failed since 2026-11-11 with
   no target to run it: its memory-migration check counted the lines of the real
