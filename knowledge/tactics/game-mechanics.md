@@ -11,6 +11,12 @@ Checked in the game code (v5.0.6; `CitizenHandler::getMaxAP`, `NightlyHandler`, 
 ## Observation Platform — map visibility
 Every night the zones within the platform's radius get today's zombie state on the map, without anyone visiting: **level 0 → 3 km, level 1 → 6 km, level 2+ → 10 km** (game code `NightlyZoneDiscoveryRadius`). Zones holding a citizen at night count too. Fata's `nvt=false` ("seen today") includes these zones, so it does not mean someone walked there today.
 
+## Ruins on the map — how many there are
+
+- A standard or remote town has **20 ruins + 1 explorable ruin**; a small town 7 (no explorable one); Pandemonium 25 + 2 (game source `config/app/rules.yml`).
+- **Half of the non-explorable ruins start buried** (each one 50/50): 1 to 19 shovel actions uncover it (map: buried building until then).
+- A ruin shows on the map once its zone is discovered: a citizen went there, or the zone lay in the Observation Platform's night radius (3 / 6 / 10 km at level 0 / 1 / 2+). Count the ruins on the map against 21 to know how many are still out there: they are in the undiscovered zones (town 8460, day 8: 18 of 21 known, everything within 10 km discovered by the platform, the 3 missing ones in the 11-21 km band nobody reached).
+
 ## Return to town — Observation Platform teleport
 - At **level 3 or 4** the Observation Platform adds a "return to town" option in zones near town: teleport straight inside, **saving up to 3 AP**. Level 3 = zones up to 1 km, level 4 = up to 2 km, where km = round(√(x²+y²)): [1|1] and [2|1] count, [2|2] (3 km) does not. (Season 19: 4 levels, each range unlocked one level earlier than before.)
 - Works even **without Control or when Terrorised**, so it is an exit for a citizen trapped near town.
