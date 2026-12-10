@@ -61,3 +61,13 @@ check(stock["metal"] == (1, {WI: 1}), stock["metal"])
 check(stock["sheet metal"] == (0, {}), stock["sheet metal"])
 
 print(f"workshop checks ok ({n} assertions)")
+
+# Defense from the dead and the souls (TownHandler, BuildingActionListener 11001).
+from myhordes_mcp.fata.game import cemetery_per_dead, soul_defense_per_soul   # noqa: E402
+
+check([cemetery_per_dead(lvl) for lvl in (0, 1, 2, 3, 5)] == [3, 7, 14, 14, 14], "cemetery per dead")
+check(12 * cemetery_per_dead(2) == 168, "town 8460 day 8: cadavers 168 = 12 dead at level 2")
+check(11 * (cemetery_per_dead(1) - cemetery_per_dead(0)) == 44, "town 8460 day 6: the vote is worth 44")
+check([soul_defense_per_soul(lvl) for lvl in (0, 1, 2, 3, 4)] == [5, 10, 10, 20, 20], "soul defense")
+check(8 * soul_defense_per_soul(3) == 160, "town 8460 day 8: souls 160 = 8 souls at level 3")
+print(f"defense-from-the-dead checks ok ({n} assertions in all)")

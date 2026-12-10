@@ -304,8 +304,27 @@ def _parse_defense(d: dict) -> dict:
     if "watchmen" in d:
         out["watchmen"] = d["watchmen"]
         out["temporary"] = d.get("temp", 0)
-    known = sum(out[k] for k in ("base", "buildings", "upgrades", "items", "guardians", "homes"))
-    out["other"] = out["total"] - known
+    # Dead citizens through the Small Cemetary (+ Coffin Catapult) and purified souls: Fata sends them
+    # only when not zero (town 8460 day 8: cadavers 168 = 12 dead x 14, souls 160 = 8 souls x 20).
+    if d.get("cadavers"):
+        out["cemetery"] = d["cadavers"]
+    if d.get("souls"):
+        out["souls"] = d["souls"]
+    # "items" is the raw count: the multiplier (Defensive Focus) applies on top. "bonus" is the Defensive
+    # Adjustment, sent as minus the extra share (-0.10 = x1.10 on the whole sum). Both checked on two
+    # towns where they explain the total to the point: (10+1155+65+107x2.5+44+20+15+33) x 1.10 = 1770,
+    # (10+3530+234x2.5+139+20+42) x 1.13 = 4888.
+    mul = out["multiplier"] or 1
+    out["items_total"] = round(out["items"] * mul)
+    known = sum(out.get(k, 0) for k in ("base", "buildings", "upgrades", "guardians", "homes",
+                                        "cemetery", "souls")) + out["items"] * mul
+    scale = 1 - (d.get("bonus") or 0)
+    if abs(scale - 1) > 1e-9:
+        full = known + d.get("watchmen", 0) + d.get("temp", 0)
+        out["adjustment_pct"] = round((scale - 1) * 100)
+        out["adjustment"] = round(full * scale - full)
+        known += out["adjustment"]
+    out["other"] = round(out["total"] - known)
     return out
 
 

@@ -4,7 +4,8 @@ Deterministic numbers for the build-plan and building-report skills, so the
 model reasons over a ranked list instead of doing arithmetic.
 """
 
-from .game import FACTORY, MAX_AP, workshop_ap, workshop_cover, workshop_stock
+from .game import (CEMETERY_UID, COFFIN_UID, COFFIN_PER_DEAD, FACTORY, MAX_AP, cemetery_per_dead,
+                   soul_defense_per_soul, workshop_ap, workshop_cover, workshop_stock)
 from .bank import _CLEAN_WATER, _sum_items, defense_count, totals
 from ..gesthordes.format import at_day, atk_series, has_error
 from .buildings import (WATER_FILTERS, has_blueprint, is_buildable, upgrades_by_day,
@@ -38,6 +39,22 @@ def _ratio(defense: int, cost: int) -> float | None:
     return round(defense / cost, 2) if defense and cost else None
 
 
+SPS_UID = "item_soul_blue_static_#00"
+
+
+def _dead_defense(b: dict, dead: int, cemetery_built: bool) -> dict:
+    """The Small Cemetary and the Coffin Catapult defend with the dead: Fata's catalogue says 0."""
+    if b.get("uid") == CEMETERY_UID:
+        per = cemetery_per_dead(0)
+        note = f"{dead} dead × {per}; ×{cemetery_per_dead(1)}, ×{cemetery_per_dead(2)} with upgrade votes"
+    elif b.get("uid") == COFFIN_UID:
+        per = COFFIN_PER_DEAD
+        note = f"{dead} dead × {per}" + ("" if cemetery_built else ", once the Small Cemetary stands")
+    else:
+        return b
+    return dict(b, defense=per * dead, dead_note=note + ", grows with each death")
+
+
 def _option(b: dict, have: dict[str, int]) -> dict:
     """Score one unbuilt building against the bank, workshop conversions included."""
     res = b.get("resources") or []
@@ -68,6 +85,7 @@ def _option(b: dict, have: dict[str, int]) -> dict:
         "def_per_hnb": _ratio(b["defense"], need.get(NUTS_AND_BOLTS, 0)),
         "heaviest_draw": draw,
         "water_producer": b["name"] in WATER_PRODUCERS,
+        "dead_note": b.get("dead_note"),
     }
 
 
@@ -78,6 +96,10 @@ def build_options(data: dict, include_private: bool = False) -> dict:
     have = totals(bank, intact_only=True)
     buildings = data["buildings"]
     buildings = visible(buildings, include_private)
+    dead = len(data.get("deaths") or [])
+    cemetery = next((b for b in buildings if b.get("uid") == CEMETERY_UID), None)
+    cemetery_built = bool(cemetery and cemetery["built"])
+    buildings = [_dead_defense(b, dead, cemetery_built) for b in buildings]
     by_id = {b["id"]: b for b in buildings}
 
     options = [_option(b, have) for b in buildings if is_buildable(b)]
@@ -128,6 +150,9 @@ def build_options(data: dict, include_private: bool = False) -> dict:
         "focus_buildable": bool(focus and is_buildable(focus)),
         "focus_parent": focus.get("parent_name") if focus else None,
         "jerrycans": have.get(JERRYCAN, 0),
+        "dead": dead,
+        "cemetery_level": (cemetery.get("level") or 0) if cemetery_built else None,
+        "sps_level": next(((b.get("level") or 0) for b in buildings if b.get("uid") == SPS_UID and b["built"]), None),
         "workshop": workshop_stock(have),
         "workshop_ap": workshop_ap(any(b["name"] == FACTORY and b["built"] for b in data["buildings"])),
         "factory": any(b["name"] == FACTORY and b["built"] for b in data["buildings"]),
@@ -171,7 +196,8 @@ def _option_line(o: dict, ap: tuple[int, int]) -> str:
         if o["conversions"]:
             n = sum(k for _, _, k in o["conversions"])
             status += f" · workshop: {plural(n, 'conversion')} for the wood/metal"
-    line = f"  {o['name']} — " + ", ".join(bits) + f" — {status}"
+    line = (f"  {o['name']} — " + ", ".join(bits) + (f" ({o['dead_note']})" if o.get("dead_note") else "")
+            + f" — {status}")
     if "after" in o:
         line += f" — after {o['after']} (chain {o['chain_ap']} AP, +{o['chain_def']} def)"
     return line
@@ -215,6 +241,14 @@ def format_build_options(data: dict, include_resources: bool = False, include_al
                      + (f" ≥{DEFENSE_ITEM_THRESHOLD} → multiplier gap, highest-leverage build" if gap else ""))
     if p["jerrycans"] >= JERRYCANS_FOR_FILTER:
         lines.append(f"  {p['jerrycans']} {JERRYCAN} in bank → water filter/purifier worth it")
+    lvl = p["cemetery_level"]
+    if lvl is not None and lvl < 2:
+        gain = (cemetery_per_dead(lvl + 1) - cemetery_per_dead(lvl)) * p["dead"]
+        lines.append(f"  Small Cemetary level {lvl}, {p['dead']} dead: the upgrade vote to level {lvl + 1} adds "
+                     f"+{gain} def (×{cemetery_per_dead(lvl + 1)} a dead instead of ×{cemetery_per_dead(lvl)})")
+    if p["sps_level"] is not None:
+        lines.append(f"  Soul Purifying Source level {p['sps_level']}: each soul purified adds "
+                     f"+{soul_defense_per_soul(p['sps_level'])} def for good")
     stock = [f"{ch.label} {units} (" + ", ".join(f"{n} {c}" for n, c in counts.items()) + ")"
              for ch, units, counts in p["workshop"] if units]
     lo, hi = p["workshop_ap"]

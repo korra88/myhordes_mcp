@@ -18,6 +18,26 @@ from .risk import (
 )
 
 
+
+def _items_text(defense: dict, show_mul: bool = False) -> str:
+    """Defense items as points: the raw count times the multiplier, when there is one."""
+    items, mul = defense.get("items", "?"), defense.get("multiplier", "?")
+    if "items_total" in defense and isinstance(mul, (int, float)) and mul != 1:
+        return f"{defense['items_total']} ({items} × {mul:g} multiplier)"
+    return f"{items} (x{mul} multiplier)" if show_mul else f"{items}"
+
+
+def _dead_souls_text(defense: dict) -> str:
+    """Dead citizens (Small Cemetary), purified souls and the Defensive Adjustment, when the town has them."""
+    parts = []
+    if "adjustment" in defense:
+        parts.append(f"Defensive Adjustment +{defense['adjustment_pct']}%: {defense['adjustment']:+d}")
+    if "cemetery" in defense:
+        parts.append(f"Dead citizens (Small Cemetary): {defense['cemetery']}")
+    if "souls" in defense:
+        parts.append(f"Purified souls: {defense['souls']}")
+    return " | ".join(parts)
+
 def _who(c: dict) -> str:
     shaman = " [Shaman]" if c["is_shaman"] else ""
     return f"{c['name']} ({c['job']}{shaman})"
@@ -101,8 +121,9 @@ def format_town_overview(data: dict, season_points: int | None = None, detail: s
         "",
         "## Defense",
         f"  Total: {defense.get('total', '?')}",
-        f"  Wall: {defense.get('base', '?')} | Buildings: {defense.get('buildings', '?')} | Items: {defense.get('items', '?')}",
+        f"  Wall: {defense.get('base', '?')} | Buildings: {defense.get('buildings', '?')} | Items: {_items_text(defense)}",
         f"  Guardian job: {defense.get('guardians', '?')} | Homes: {defense.get('homes', '?')} | Other: {defense.get('other', '?')}",
+        *([f"  {dead_souls}"] if (dead_souls := _dead_souls_text(defense)) else []),
         "  (every figure is defense points; Guardian job = defense given by the Guardians in town, not a head count)",
         f"  Multiplier: x{defense.get('multiplier', '?')}",
         "",
@@ -284,11 +305,17 @@ def format_defense(data: dict) -> str:
         f"Total defense: {total}",
         f"  Wall base: {defense.get('base', '?')}",
         f"  Buildings: {defense.get('buildings', '?')}",
-        f"  Defense items: {defense.get('items', '?')} (x{defense.get('multiplier', '?')} multiplier)",
+        f"  Defense items: {_items_text(defense, show_mul=True)}",
         f"  Guardian job: {defense.get('guardians', '?')} (defense given by the Guardians in town; points, not a head count)",
         f"  Homes: {defense.get('homes', '?')}",
         f"  Upgrades: {defense.get('upgrades', '?')}",
     ]
+    if "adjustment" in defense:
+        lines.append(f"  Defensive Adjustment +{defense['adjustment_pct']}% on the whole sum: {defense['adjustment']:+d}")
+    if "cemetery" in defense:
+        lines.append(f"  Dead citizens (Small Cemetary, + Coffin Catapult): {defense['cemetery']}")
+    if "souls" in defense:
+        lines.append(f"  Purified souls (Soul Purifying Source): {defense['souls']}")
 
     other = defense.get("other", 0) or 0
     if "watchmen" in defense:

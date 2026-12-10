@@ -71,6 +71,15 @@ listener without a model:
   Factory), no longer "⚠ short: Patchwork Beam 0/5". A new Situation line gives the wood and
   metal stock. Rules checked in the game source (`fata/game.py`, `make workshop-checks`). Nothing
   to change in a client.
+- Defense breakdown (`get_town_overview` defense section and overview): the dead citizens of the
+  Small Cemetary / Coffin Catapult, the purified souls and the Defensive Adjustment get their own
+  lines, and items show the points after the multiplier (`268 (107 × 2.5 multiplier)`). Before,
+  they all fell into "Other (unaccounted)": 328 of 734 in town 8460 on day 8. Checked on two
+  towns where the parts now add up to Fata's total.
+- `get_build_options`: the Small Cemetary (+3 per dead citizen) and the Coffin Catapult (+10 per
+  dead) show their defense from today's dead, not the catalogue's 0, and rank with the defense
+  builds. The Situation gives the value of the next Small Cemetary upgrade vote (dead × 4, then
+  × 7) and of one purified soul at the current Soul Purifying Source level (5 / 10 / 20).
 - Knowledge notes: red souls raise the attack (+4% each, +2% with the Soul Purifying Source
   level 2+, up to x1.2; Fata's estimate already includes it), the Sacrificial Blaze (2 upgrade
   votes that night; the Nth build costs N souls and N torches), the Small Cemetary (3/7/14 def

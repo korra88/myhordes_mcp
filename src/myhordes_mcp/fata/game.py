@@ -7,7 +7,7 @@ Sources: myhordes-docker (v5.0.6) `src/` and docs/source-map.md. Index by topic:
 docs/mechanics-in-code.md.
 
 Sections: zombies · Beyond (CP, Observation Platform, hero skills, EP) · camping · action points,
-EP and thirst · workshop conversions · other (kill weapons, scout detection, wind, heavy items, town size).
+EP and thirst · workshop conversions · defense from the dead and the souls · other (kill weapons, scout detection, wind, heavy items, town size).
 """
 
 import heapq
@@ -718,6 +718,30 @@ def workshop_stock(have: dict[str, int]) -> list[tuple[WorkshopChain, int, dict[
         counts = {n: have.get(n, 0) for n in names if have.get(n, 0)}
         out.append((ch, sum(counts.values()), counts))
     return out
+
+
+# ===========================================================================
+# Defense from the dead and the souls
+# ===========================================================================
+
+# TownHandler (town defense summary): the Small Cemetary gives every dead citizen of the town (where
+# and how they died does not matter) 3 / 7 / 14 defense at level 0 / 1 / 2+, and 10 more each once the
+# Coffin Catapult (child of the Cemetary) is built. Fata's defense breakdown calls it "cadavers".
+CEMETERY_UID = "small_cemetery_#00"
+COFFIN_UID = "small_coffin_#00"
+CEMETERY_PER_DEAD = (3, 7, 14)      # by level, level 2 and above = 14
+COFFIN_PER_DEAD = 10
+
+
+def cemetery_per_dead(level: int) -> int:
+    return CEMETERY_PER_DEAD[max(0, min(level, len(CEMETERY_PER_DEAD) - 1))]
+
+
+# BuildingActionListener (case 11001) + ActionEffectProvider town_sdef_5: each soul purified at the
+# Soul Purifying Source adds permanent defense: 5, +5 from level 1, +10 more from level 3 (20 a soul).
+# Fata's defense breakdown calls the total "souls".
+def soul_defense_per_soul(sps_level: int) -> int:
+    return 5 + (5 if sps_level >= 1 else 0) + (10 if sps_level >= 3 else 0)
 
 
 # ===========================================================================
