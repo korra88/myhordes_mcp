@@ -98,7 +98,7 @@ make auth-check-install          # every day at 08:00 (auth-check-disable / -uni
 journalctl --user-unit auth-check   # logs
 ```
 
-It looks at `claude auth status --json` (not logged in, or `loginExpiresAt` within 3
+It looks at `claude auth status --json` (not logged in, or `loginExpiresAt` within 5
 days) and at the last `turn.ok`/`turn.error` line of the listener's journal (an error
 that mentions authentication). Both are local; the only request is the DM, sent with the
 bot token from `../discord_mcp/.env`. A reaction (any emoji) on the alert DM mutes
