@@ -1,0 +1,15 @@
+# One run of `make auth-check`, started by auth-check.timer.
+# Installed by `make auth-check-install`, which fills in the @...@ paths.
+# Logs: journalctl --user-unit auth-check
+
+[Unit]
+Description=DM the maintainer on Discord if the listener's Claude login is gone
+
+[Service]
+Type=oneshot
+WorkingDirectory=@MCP_DIR@
+# `claude` is looked up on PATH; the user manager's PATH lacks ~/.local/bin.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@DISCORD_MCP@/.venv/bin/python @DISCORD_MCP@/auth_check.py --config discord-listener.toml
+# 1 = problem found and DM sent: the check did its job.
+SuccessExitStatus=1

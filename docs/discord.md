@@ -87,6 +87,27 @@ journalctl --user-unit discord-listener -f   # logs
 For it to start at boot without a login, run `sudo loginctl enable-linger $USER` once.
 Run one listener per bot: two would both answer.
 
+A `claude auth login` login has a time limit: once reached, every turn fails with
+`Failed to authenticate: this login reached its time limit and cannot be renewed`
+(seen on the Pi 2026-11-12 and 2026-12-15). A daily timer DMs `[dm].maintainer` when
+that happens, so nobody has to find out by asking the bot:
+
+```bash
+make auth-check                  # check now (DM only if something is wrong)
+make auth-check-install          # every day at 08:00 (auth-check-disable / -uninstall)
+journalctl --user-unit auth-check   # logs
+```
+
+It looks at `claude auth status --json` (not logged in, or `loginExpiresAt` within 3
+days) and at the last `turn.ok`/`turn.error` line of the listener's journal (an error
+that mentions authentication). Both are local; the only request is the DM, sent with the
+bot token from `../discord_mcp/.env`. A reaction (any emoji) on the alert DM mutes
+the alerts for 7 days, counted from the next check (it reads the reactions at 08:00);
+then a new DM. The last DM's ids and the snooze are in
+`~/.local/state/discord_mcp/auth_check.json`; a check that finds the login fine deletes
+the file, so the next breakage is told at once. The lasting fix is a long-lived token: `claude
+setup-token`, then `CLAUDE_CODE_OAUTH_TOKEN` in the listener service's environment.
+
 ## Default town per person
 
 The listener runs `claude` with `LISTENER_USER_ID` set to the Discord id of whoever

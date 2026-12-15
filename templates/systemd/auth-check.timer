@@ -1,0 +1,13 @@
+# Daily check of the listener's Claude login (no Claude, Fata or MyHordes request:
+# `claude auth status` and the journal are local; only the alert DM goes to Discord).
+# Persistent=true: a run missed while the machine was off happens at the next boot.
+
+[Unit]
+Description=Check the Discord listener's Claude login every day at 08:00
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Europe/Rome
+Persistent=true
+
+[Install]
+WantedBy=timers.target

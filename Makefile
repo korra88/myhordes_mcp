@@ -141,6 +141,27 @@ discord-service-uninstall: ## Stop the listener service and remove its unit file
 	rm -f $(UNIT_DIR)/$(SERVICE).service
 	systemctl --user daemon-reload
 
+# ─── Listener's Claude login: daily check, DM to [dm].maintainer if gone ──
+
+.PHONY: auth-check auth-check-install auth-check-disable auth-check-uninstall
+auth-check: discord-listener.toml ## DM the maintainer if the listener's Claude login is gone (claude auth status + last turn); run by the timer
+	$(DISCORD_MCP)/.venv/bin/python $(DISCORD_MCP)/auth_check.py --config discord-listener.toml
+
+auth-check-install: discord-listener.toml ## Install the systemd user timer that runs auth-check every day at 08:00
+	$(call render-unit,auth-check.service)
+	$(call render-unit,auth-check.timer)
+	systemctl --user daemon-reload
+	systemctl --user enable --now auth-check.timer
+	$(check-linger)
+
+auth-check-disable: ## Stop the auth-check timer (unit files kept)
+	systemctl --user disable --now auth-check.timer
+
+auth-check-uninstall: ## Stop the auth-check timer and remove its unit files
+	-systemctl --user disable --now auth-check.timer
+	rm -f $(UNIT_DIR)/auth-check.service $(UNIT_DIR)/auth-check.timer
+	systemctl --user daemon-reload
+
 # ─── Town logs: nightly commit of towns/ (separate git repo) ──
 
 towns-commit: ## Commit and push towns/ (pull --rebase first: other machines push too)
