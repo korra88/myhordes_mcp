@@ -178,8 +178,11 @@ def threat_text(est: Estimate, style: str = "map") -> str:
     elif k == "exposed":
         text = f"unexplored, high risk (≤{_n(est.max)} zom)"
     elif k in ("spread", "early"):
-        text = (f"clear→≤{_n(est.max)} zom (spread risk, {est.dist}d away)" if est.max
-                else "clear")
+        near = "" if est.dist is None else f", {est.dist}d away"
+        text = f"clear→≤{_n(est.max)} zom (spread risk{near})" if est.max else "clear"
+    elif k == "undated":
+        text = (f"{est.count} zom" if est.count else f"~{DANGER_LEVELS.get(est.danger, f'danger {est.danger}')}"
+                if est.danger else "clear") + f"→≤{_n(est.max)} (unknown day)"
     elif k in ("band", "band_grown"):
         text = "" if not est.danger and style == "map" else f"~{DANGER_LEVELS.get(est.danger, f'danger {est.danger}')}"
         if k == "band_grown":
@@ -187,7 +190,9 @@ def threat_text(est: Estimate, style: str = "map") -> str:
     else:
         text = "clear"
     if style == "map":
-        return f", {text}" if text and text != "clear" else ""
+        # An old clear zone no known zombies can have reached, and one citizen would still hold: not worth a mention
+        quiet = k in ("spread", "undated") and est.dist is None and not est.danger and est.max <= CP_PER_CITIZEN
+        return f", {text}" if text and text != "clear" and not quiet else ""
     return text
 
 
