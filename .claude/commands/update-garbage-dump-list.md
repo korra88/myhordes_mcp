@@ -191,7 +191,3 @@ figure when `C1="Yes"`.
 
 Level 2 is the maximum. Resources never exceed 1 (+1) — the level-3 Resources upgrade
 was removed in S17.
-
-Note: `knowledge/tactics/opti-town-meta.md` describes the dump as a flat
-"2 DP/stored item". That holds only at level 0 with Dump Upgrade built. Use the table
-above, not that line.

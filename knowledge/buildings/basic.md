@@ -44,8 +44,8 @@ Day 5: Armour Plating v2, Great Pit (unlock tree), Slip 'n' Slide
 |   Grapeboom | 40 | — | WR ×10, TP ×5, Semtex ×5, EOC ×1 | `BP-U` | — |
 | Observation platform | 30 | — | TP ×5, Telescope ×1, MS ×1 | `UP` | — |
 | Eden Project | 50 | — | TP ×10, Semtex ×2, CD ×1, MS ×5 | `I` `BP-U` | — |
-| Drilling Rig | 55 | — | PB ×7, MS ×2 | — | — |
-|   Divining Rocket | 80 | — | Semtex ×1, CP ×1, CD ×1, HNB ×1, PB ×5, MS ×5 | `BP-U` | — |
+| Drilling Rig | 55 | — | PB ×7, MS ×2 | `I` | — |
+|   Divining Rocket | 80 | — | Semtex ×1, CP ×1, CD ×1, HNB ×1, PB ×5, MS ×5 | `I` `BP-U` | — |
 
 ## Notes
 

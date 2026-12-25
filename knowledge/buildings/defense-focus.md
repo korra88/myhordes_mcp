@@ -35,7 +35,7 @@ Day 14–15: Evolutive Wall (free votes start), Sluice, The Big Rebuild
 | **— Foundations tree (Garbage Dump) —** | | | | | |
 |   Garbage Dump | 50 | — | PB ×10, MS ×10, UCB ×2, TP ×3, WI ×5, HNB ×1 | `BP-C` `UP` | — |
 |   Defensive Focus | 50 | — | HNB ×3, PB ×8, MS ×8 | `UP` | — |
-|   Fortifications | 50 | — | UCB ×2, PB ×15, MS ×10, WI ×5 | `I` `BP-U` | — |
+|   Fortifications | 50 | — | UCB ×2, PB ×15, MS ×10, WI ×5 | `BP-U` | — |
 | **— Cannons (Cannon Mounds unlock) —** | | | | | |
 |   Cannon Mounds | 60 | 30 | PB ×8, MS ×1, UCB ×1, HNB ×1 | — | A:0.5 H:30 |
 |     Plate Gun | 50 | 60 | PB ×5, MS ×1, HNB ×2, SM ×3, Semtex ×2 | `BP-C` | A:1.2 H:30 |

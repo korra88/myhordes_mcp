@@ -127,7 +127,7 @@ Citizens join "Watch" to add personal defense points to town total. Heavily risk
 
 ## Hero Professions & Town Roles
 6 hero classes: Guardian, Scavenger, Scout, Survivalist, Tamer, Technician. Each has unique abilities, starting equipment, dedicated building. Residents are non-heroes with fewer skills, no Heroic Actions.
-Shaman removed as class (Season 10), now elected Town Role alongside Guide to the World Beyond and Catapult Operator — unlocked by building Sanctuary, Observation Platform, Catapult respectively.
+Shaman removed as class (Season 10), now elected Town Role alongside Guide to the World Beyond and Catapult Operator — unlocked by building Soul Purifying Source, Observation Platform, Catapult respectively.
 Use `search_knowledge` for class/role-specific details — never guess abilities.
 
 ## Blueprints

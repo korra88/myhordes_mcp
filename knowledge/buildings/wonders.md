@@ -22,10 +22,10 @@ All built after Underground city (day 17) with surplus AP and rare resources.
 | Giant BRD | 300 | — | HNB ×2, WI ×30 | `I` `BP-VR` | Distinction |
 | Blue Gold Thermal baths | 300 | — | WR ×100, MS ×8, CP ×6, PB ×6, UCB ×2, Wire Mesh ×1, Water Purifying Tablets ×4 | `I` `BP-VR` | Distinction · water cost huge |
 | Cinema | 75 | — | PB ×10, MS ×5, EC ×3, Convex Lens ×1, Retro Overhead Projector ×1 | `BP-VR` | Distinction |
-| Hot Air Balloon | 80 | — | PB ×5, MS ×5, HNB ×1, Groundsheet ×2, Box of Matches ×1, TP ×2 | `BP-VR` | Distinction |
+| Hot Air Balloon | 80 | — | PB ×5, MS ×5, HNB ×1, Groundsheet ×2, Box of Matches ×1, TP ×2 | `I` `BP-VR` | Distinction |
 | Pool | 150 | — | TP ×10, SM ×2, MS ×1, WR ×5, HNB ×2, CP ×1, BDG ×2 | `BP-VR` | Distinction |
-| Gallows | 13 | — | PB ×1, Rusty Chain ×1 | `I` | Low cost, banishment tool |
-| Chocolate Cross | 13 | — | PB ×1, Rusty Chain ×1 | `I` | Low cost |
+| Gallows | 13 | — | PB ×1, Rusty Chain ×1 | — | Low cost, banishment tool |
+| Chocolate Cross | 13 | — | PB ×1, Rusty Chain ×1 | — | Low cost |
 | Sacrificial Blaze | 20 | — | Tortured Soul ×N, Torch ×N, Trestle ×1, TP ×3 — N = how many times the town has built it (1st: 1+1, 2nd: 2+2 … 10th and later: 10+10) | `T` | Temporary (gone after the night): that night the town gets **2 daily upgrades instead of 1**. Child of Soul Purifying Source. The souls it burns no longer raise the attack (−4% each) |
 | Coffin Catapult | 85 | — | TP ×5, WI ×15, HNB ×3, Belt ×1, UCB ×2, WiR ×2 | `BP-R` | **+10 def per dead citizen**, only with Small Cemetary built (see intermediate.md) |
 

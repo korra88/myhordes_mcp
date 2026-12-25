@@ -93,6 +93,14 @@ listener without a model:
   `towns/_bot/memory.md`, migrated that day; it now uses a fixed fixture only.
 - Notes: a "Chaos mode and devastated town" section (when each starts, effects, Last Man
   Standing, what players do), checked in the game code.
+- Notes corrected against the game code (5.1.6): waving the Flag no longer draws zombies since
+  Season 19 (the notes said a town could run below the attack estimate with it); All or Nothing
+  gives +2 defense per item in the bank, whatever the item; the items a shunned citizen gets
+  depend on the Reclusive skill; Garbage Dump values by level and AP cost, and the attack destroys
+  what is still in it (the notes used it as a vault without saying so); the Shaman comes with the
+  Soul Purifying Source, not the Sanctuary; Quality Log is heavy; Organized Dump costs 5 Patchwork
+  Beams and 10 Metal Supports; Abattoir was misspelled, so a search missed it; `I` and `UP` flags
+  of nine buildings.
 
 ## 0.1.0 — 2026-11-21
 
