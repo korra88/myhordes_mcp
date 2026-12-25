@@ -34,8 +34,9 @@ DANGER_LEVELS = {
 
 
 # The danger levels (DANGER_LEVELS) as zombie counts (min, max). "6+" has no top, so it
-# counts as 9: above any single citizen's 8 CP. An unknown level has no band: callers pick
-# their own fallback (kills: the top band; pathing: none for a zone known only by its band).
+# counts as 9: as many as the best equipped citizen holds alone (MAX_CP_PER_CITIZEN). An unknown
+# level has no band: callers pick their own fallback (kills: the top band; pathing: none for a
+# zone known only by its band).
 DANGER_BAND = {0: (0, 0), 1: (1, 2), 2: (3, 5), 3: (6, 9)}
 DANGER_TOP = DANGER_BAND[3]
 
@@ -290,8 +291,18 @@ def ep_zone(x: int, y: int) -> bool:
     return km(x, y) >= EP_MIN_KM
 
 
+# CitizenHandler::getCP: 2, Prepared skill up to +4 (clean, always, not thirsty, neither drunk nor
+# hungover), Riot Shield +2, Car Door +1; 0 when terrorised. The Guide to the World Beyond adds 1
+# for every citizen on the zone, the Guide included.
 CP_PER_CITIZEN = 2  # base, used when the zone has no usable CP reading
-MAX_CP_PER_CITIZEN = 8
+MAX_CP_PER_CITIZEN = 9   # without the Guide's bonus
+
+
+def max_cp(citizens: int, guide: bool = False) -> int:
+    """The most CP `citizens` people on one zone can have, `guide`: the Guide is one of them."""
+    return MAX_CP_PER_CITIZEN * citizens + (citizens if guide else 0)
+
+
 OBSERVATION_PLATFORM = "Observation platform"
 
 

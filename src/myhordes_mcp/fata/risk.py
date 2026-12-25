@@ -10,13 +10,13 @@ from .game import (
     DANGER_LEVELS,
     EP_MIN_KM,
     HEROIC_RETURN_KM,
-    MAX_CP_PER_CITIZEN,
     RESCUE_KM,
     skill_level_for,
     CP_PER_CITIZEN,
     Estimate,
     age_days,
     danger_band,
+    max_cp,
     platform_level,
     respawn_threshold,
     teleport_range,
@@ -363,13 +363,13 @@ def zone_cp(zone: dict, people: list[dict]) -> int | None:
 
     Covers them when each one has a known position time and none moved after
     the zone update. 0 is a real value (terrorised citizens have 0 CP); more
-    than 8 per citizen is not, so someone who left must still be counted."""
+    than max_cp is not, so someone who left must still be counted."""
     cp, t = zone.get("cp"), zone.get("updated_on")
     if cp is None or not t or not people:
         return None
     if any(not c.get("last_update_time") or c["last_update_time"] > t for c in people):
         return None
-    if cp > MAX_CP_PER_CITIZEN * len(people):
+    if cp > max_cp(len(people), any(c.get("is_guide") for c in people)):
         return None
     return cp
 

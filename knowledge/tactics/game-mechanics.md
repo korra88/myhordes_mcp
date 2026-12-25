@@ -36,10 +36,10 @@ Eating, drinking, drugs, collecting water, searching zones, using weapons in des
 - Expedition goal: be **Refreshed** before midnight (drink at least once that day).
 
 ## Alcohol
-AP to max, gives "Drunk"; next day "Hungover"; no alcohol while Drunk or Hungover. Drunk: −1 CP. (Scavenging penalty and garbled messages: from the wiki, not checked in code.)
+AP to max, gives "Drunk"; next day "Hungover"; no alcohol while Drunk or Hungover. Drunk or Hungover: −1 CP, only with the Prepared (Master) skill. (Scavenging penalty and garbled messages: from the wiki, not checked in code.)
 
 ## Drugs
-AP to max (Twinoid: max + 2), gives "Drugged" for the day. **A second drug while Drugged → "Hooked!"** (addict): permanent; a Hooked citizen not Drugged at midnight dies. −1 CP for good once drugged.
+AP to max (Twinoid: max + 2), gives "Drugged" for the day. **A second drug while Drugged → "Hooked!"** (addict): permanent; a Hooked citizen not Drugged at midnight dies. Once drugged, −1 CP for good, only with the Prepared skill.
 
 ## Midnight Attack
 Every night at 23:59 CET, zombie horde attacks. Town total defense must exceed zombie attack estimation or citizens slaughtered. Town Gates MUST be closed before attack, usually after 23:00, or if every citizen is in town.
@@ -87,23 +87,25 @@ Overview prints `CHAOS MODE` / devastated. Rules checked in the game code (`Nigh
 
 **Trapped effects:** Cannot move, cannot scavenge. Can explore ruins in zone (lose oxygen instead of wound). Fleeing while Trapped causes **Wound**. 30-minute grace period when control lost (e.g. teammate leaves) before trap locks.
 
-**CP boosters (stackable, max 8 CP/person):**
+**CP boosters (stackable, max 9 CP/person, the Guide's bonus aside; checked in the game code, `CitizenHandler::getCP`):**
 | Source | Bonus | Condition |
 |---|---|---|
 | Base citizen | 2 CP | Always |
 | Prepared (Beginner) | +1 CP | Must be Clean |
 | Prepared (Apprentice) | +1 CP | Always |
 | Prepared (Expert) | +1 CP | Not Thirsty/Dehydrated |
+| Prepared (Master) | +1 CP | Not Drunk/Hungover |
 | Car Door (carried) | +1 CP | Always |
 | Riot Shield (Guardian) | +2 CP | Always |
+| Guide to the World Beyond | +1 CP per citizen on the zone, the Guide included | Always |
 
 **Terrorised citizens exert 0 CP** — all boosters wasted.
 
 **Losing CP bonus** (a citizen's CP is not fixed — it drops with status):
 | Cause | Loss | Duration |
 |---|---|---|
-| Took drugs | −1 CP | Permanent |
-| Drunk | −1 CP | Temporary |
+| Took drugs | −1 CP only with Prepared (any level): it cancels the +1 for being Clean | Permanent |
+| Drunk / Hungover | −1 CP only with Prepared (Master): it cancels that skill's +1 | Temporary |
 | Thirsty / Dehydrated | −1 CP only with Prepared (Expert): it cancels that skill's +1. No loss without the skill | Temporary |
 | Guardian takes off the shield | −2 CP | Temporary |
 
@@ -112,10 +114,10 @@ and **last CP seen**; the gap means a temporary malus (or a permanent one if it 
 
 **Practical advisory:**
 - Solo citizen no boosts (2 CP) blocked by **3+ zombies** (3 CP).
-- Full Prepared stack (5 CP): blocked by **6+ zombies**.
-- Guardian with Riot Shield + full Prepared (8 CP): can solo up to **8 zombies**.
+- Full Prepared stack (6 CP): blocked by **7+ zombies**.
+- Guardian with Riot Shield + full Prepared (8 CP): can solo up to **8 zombies**, 9 with a Car Door.
 - When advising expeditions, always check estimated zombie count vs party CP. Zone estimated count exceeds party combined CP → entering alone = Trapped. Coordinate or avoid.
-- Guide to the World Beyond gains +1 CP per other citizen in same zone (stacks with all other bonuses).
+- Guide to the World Beyond: +1 CP per citizen in same zone, the Guide included (alone +1, in a group of 4 +4); stacks with all other bonuses. `party=` adds it when the Guide is in the party.
 
 ## Coordinates display in markdown tables
 

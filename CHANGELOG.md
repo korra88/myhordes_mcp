@@ -43,6 +43,13 @@ listener without a model:
 
 ### Changed
 
+- Control points follow the game code (`CitizenHandler::getCP`): a citizen can have 9 CP, not 8
+  (Prepared (Master) gives +1 while neither Drunk nor Hungover), and the Guide to the World
+  Beyond adds 1 per citizen on the zone. Before, a zone reading above 8 per citizen was thrown
+  away, so a Guardian with 9 CP facing 9 zombies was shown as "possibly trapped" with 2 CP; the CP of
+  a citizen seen with the Guide was too high; `party=` missed the Guide's bonus. The notes no
+  longer say that drugs and alcohol cost everybody 1 CP: they only cancel a Prepared bonus.
+  `make cp-checks`. Nothing to change in a client.
 - `plan_camping`: a "Getting there" line after the plan: the stay's water is cargo (one
   ration every two days per camper), so the one-way trip is planned with
   `plan_expedition_supplies(round_trip=False, slots = free slots minus that cargo)`.
