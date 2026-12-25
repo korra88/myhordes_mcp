@@ -49,7 +49,7 @@ Day 10: Metal Patches, Shredder Wall, War Mill, Battlements, Water Filter + DUV 
 | **— Workshop tree —** | | | | | |
 |   Building Registry | 15 | — | Järpen Table ×1, Ektorp-Gluten Chair ×1 | `I` | — |
 |   Henhouse | 25 | — | TP ×5, PB ×5, Chicken ×2, Wire Mesh ×2, BDG ×1 | `BP-U` | — |
-|   Small Cemetary | 42 | — | HNB ×1, TP ×10 | — | — |
+|   Small Cemetary | 42 | — | HNB ×1, TP ×10 | `UP` | — |
 | **— Soul Purifying Source tree —** | | | | | |
 |   Sanctuary | 20 | — | TP ×2, PB ×3, BDG ×1 | — | — |
 |     Hammam | 20 | 20 | TP ×2, SM ×2 | `BP-U` | A:1.0 |

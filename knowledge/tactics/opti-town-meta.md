@@ -18,18 +18,19 @@ Pets send items directly from desert to town — best item-per-AP ratio. Tamer C
 
 ### 2. AoN nuke (All or Nothing)
 AoN = one-shot last-stand — wipes entire bank when built. Prep:
-1. **Revolution** + **Altar**: shun most of town twice, remove shun. Each shun gives victim 3 items — 35+ citizens shunned twice = 200+ items.
+1. **Revolution** + **Altar**: shun most of town twice, remove shun. From day 3 on, each shun gives a victim with Reclusive 3 or 4 three items (level 2: two; others: none) — 35+ such citizens shunned twice = 200+ items.
 2. Stockpile (Vials of Poison, Toxin, etc.) accumulates in bank as AoN fuel.
 
 **Before AoN night — Dump vault:**
 - Move defense objects (DOs) into Dump to survive bank wipe.
-- Dump = 2 DP/stored item as building bonus — keeps defense active while vaulted.
+- Stored items give defense as building bonus (values: "Dump as strategic vault") — keeps defense active while vaulted.
 - Bank has 15-min cooldown / 5-item withdrawal limit — impossible to rescue hundreds of DOs. Dump bypasses this.
-- Stash food, drugs, essentials outside walls or in Dump.
+- Stash food, drugs, essentials outside walls, or in Dump until AoN is built.
+- ⚠ **The night's attack destroys everything still in the Dump** (`DumpInsertionCommonListener::onProcessPostAttackEffect`): the vault only works within one day.
 
-**AoN night:** Build All or Nothing — defense = consumable items in bank. Bank wiped → massive one-night defense spike.
+**AoN night:** Build All or Nothing — +2 defense per item in bank, every item counts. Bank wiped → massive one-night defense spike.
 
-**After AoN:** Recover DOs from Dump (no item limit) → return to bank where Defensive Focus multiplies at full value (3 DP each at max). Net positive, AP-intensive. Typically last or second-to-last defensible night.
+**After AoN, the same day, before the attack:** recover DOs from Dump (20 per action, 2 AP each) → return to bank where Defensive Focus multiplies at full value (3 DP each at max). Net positive, AP-intensive. Typically last or second-to-last defensible night.
 
 Never interpret large poison/toxin stockpile as "deploy poison" — it's AoN fuel. Never suggest building AoN early — one-shot, time to final stand.
 
@@ -73,10 +74,19 @@ Both upgrade via nightly vote, 3 levels. Rush both to max — Defensive Focus es
 
 ## Dump as strategic vault
 
-- 2 DP/item as building bonus.
-- No withdrawal cooldown or item limit (unlike bank 15-min / 5-item).
+- Defense per stored item, as building bonus (`DumpUpgradesCheckListener`); level 2 is the maximum:
+
+  | Dump level | Weapons | Food | Animals (Guard Dog, Dachshund too) | Other defensive objects | Wood, metal |
+  |---|---|---|---|---|---|
+  | 0 | 1 | 1 | 1 | 1 | 1 |
+  | 1 | 6 | 4 | 1 | 1 | 1 |
+  | 2 | 6 | 4 | 7 | 3 | 1 |
+
+  +1 on every value with the Dump Upgrade.
+- No withdrawal cooldown (unlike bank 15-min / 5-item): each action moves up to 20 of one item, in or out. The first action of the day is free, then 2 AP each (1 with the Organized Dump). Shunned citizens cannot use it.
 - Before AoN: DOs moved here to survive bank wipe.
-- After AoN: DOs recovered to bank at full Defensive Focus value.
+- After AoN, before the attack: DOs recovered to bank at full Defensive Focus value.
+- **Emptied by every attack:** what is left in the Dump is destroyed, and its defense counts for that night only. Never advise keeping items there overnight.
 - Only way to protect hundreds of items from AoN wipe in time.
 
 ---

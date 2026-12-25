@@ -151,7 +151,7 @@ Checked in the game code: `InventoryHandler::getHeavyItemSize`, items with `heav
   Torch, Lit Pumpkin.
 - **Incomplete defensive objects** (heavy, worth carrying, assembled later): Sheet Metal
   (parts), Crate Lid, Bag of Cement, Flatpacked Furniture, Car Door (incomplete).
-- **Heavy resources:** Patchwork Beam, Metal Support, Engine.
+- **Heavy resources:** Patchwork Beam, Metal Support, Quality Log, Engine.
 - Heavy weapons: Lawnmower, Chainsaw, Kalashni-Splash, Retro Overhead Projector, Stake
   Launcher, appliances (Washing Machine, Oven, Beer Fridge, PC Base Unit, chairs).
 - Other heavy items: boxes and chests, big furniture, water dispensers, Mountain Bike,

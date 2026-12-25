@@ -15,14 +15,14 @@ A normal blueprint can take a building from a ruin's list; when the list has not
 
 ## General
 
-### The Flag (Season 18 mechanic)
-Citizen waving Flag: **2.5% of zombies exceeding town defense** attack that citizen directly. 40 citizens all waving flags = 100% excess redistributed. ~49 personal defense per citizen offsets ~1,960 zombies. Town can run below attack estimate without wiping — deficit covered personally. Fata Morgana showing defense < attack estimate NOT necessarily crisis if Flag strategy active.
+### The Flag no longer draws zombies (since Season 19)
+Up to Season 18, each citizen waving the Flag drew 2.5% of the zombies exceeding town defense, so a town could run below the attack estimate on personal defense. **This effect is switched off in the game code since version 5.0** (`CitizenChanceQueryListener::getParameterInfo`: "[S19] Disable flag attraction"): waving the Flag draws no zombie. Defense below the attack estimate is a real shortfall: never tell a town that the Flag covers it.
 
 ### All or Nothing — item-to-defense converter
-"All or Nothing" building gives **defense equal to consumable items in bank at build time**. In Opti towns, primary source of "Other" defense. Large stockpile of Vials of Poison/Toxin/Plastic Bag & Semtex = All or Nothing fuel, not manual deployment. Never advise "use these poisons for defense" if town runs All or Nothing.
+"All or Nothing" building wipes the bank when it is finished and gives **+2 defense for every item that was in it, whatever the item**, for that night (`BuildingConstructionListener`), on top of its own 50. In Opti towns, primary source of "Other" defense. Large stockpile of Vials of Poison/Toxin/Plastic Bag & Semtex = All or Nothing fuel, not manual deployment. Never advise "use these poisons for defense" if town runs All or Nothing.
 
 ### Mass shunning to generate items
-Revolution + Altar together: town shuns most citizens twice, then removes shun. Each shun gives victim 3 items. 35 citizens × 2 shuns × 3 items = 210 items — all deposited into bank as All or Nothing fuel. Planned mechanic in coordinated towns, not punishment.
+Revolution + Altar together: town shuns most citizens twice, then removes shun. From day 3 on, a shun gives the victim items **only with the Reclusive skill** (`CitizenHandler::updateBanishment`): 2 Vials of Poison at level 2, plus 1 Toxin at levels 3 and 4, nothing at level 1 or without the skill. 35 citizens with Reclusive 3+ × 2 shuns × 3 items = 210 items — all deposited into bank as All or Nothing fuel. Planned mechanic in coordinated towns, not punishment.
 
 ### The Ghoul sacrifice
 Survivalist exhausting camping days can't survive outside overnight without death risk. In Opti towns, player **deliberately fed to Ghoul** to produce Meaty Bone → Bone → Engine → Faucets chain. Faucets allow free water weapon refills. Dump (upgraded) makes water weapons give 6 defense each — temporary defense arsenal from item stockpile. Planned Survivalist death mid-game in organized town = scheduled Ghoul sacrifice.

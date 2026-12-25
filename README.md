@@ -76,7 +76,6 @@ make advisor     # Claude Code with persona.md + knowledge/tactics/*.md + person
 | `find_expedition_path` | Fata Morgana | CP-aware safest/shortest path (`party="A, B"` takes the party's CP from the CP log); `step_table=True` adds AP/EP and thirst counter per move. |
 | `get_attack_forecast` | Gest'Hordes | Theoretical attack curve, actual and estimated attacks, defence per day. |
 | `search_knowledge` | Notes + wiki | The advisor's curated notes, then items, buildings, ruins, skills and statuses from en.mhwiki.org (needs the [offline wiki](docs/wiki.md)); empty query lists the sections and categories. |
-| `search_knowledge` | Knowledge | Search curated advisor KB — building phase guides, strategy, mechanics. |
 
 Every tool takes an optional `town_id`; without it, the default town is used
 (`towns/_current_town`, else `FATAMORGANA_TOWN_ID` in `.env`; the Discord bot first looks for the asking person's own `towns/_user_towns/<discord id>`).

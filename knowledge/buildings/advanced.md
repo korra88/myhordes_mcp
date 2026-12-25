@@ -33,7 +33,7 @@ Day 22: Zombie-shredder
 |   All or Nothing | 200 | 50 | HNB ×1, TP ×10, WI ×15 | `I` | A:0.2 H:50 |
 | **— Dump strategy —** | | | | | |
 |     Dump Upgrade | 150 | 65 | PB ×15, MS ×15, WR ×20, Corrosive Liquid ×1, HNB ×1 | `BP-VR` | A:0.4 W:3.2 H:65 |
-|     Organized Dump | 20 | — | PB ×10, MS ×5, HNB ×2, UCB ×1, Trestle ×2 | `BP-R` | — |
+|     Organized Dump | 20 | — | PB ×5, MS ×10, HNB ×2, UCB ×1, Trestle ×2 | `BP-R` | — |
 | **— Water-consuming defenses —** | | | | | |
 |   Water Turrets | 50 | 70 | WR ×25, CP ×6, MS ×10 | `BP-R` `UP` | A:1.4 W:2.8 |
 |     Sprinkler System | 85 | 185 | WR ×20, CP ×1, PB ×7, MS ×15, LD ×1 | `BP-R` | A:2.2 W:9.2 |
@@ -42,12 +42,12 @@ Day 22: Zombie-shredder
 |   Zombie-shredder | 40 | 55 | WI ×15, HNB ×3, SM ×1, MS ×5, WiR ×1 | `BP-C` | A:1.4 H:18.3 |
 |   Small Fence | 50 | 60 | TP ×10, PB ×8, MS ×2, SM ×1 | `BP-C` | A:1.2 |
 |   Wooden Fencing | 60 | 40 | TP ×15, PB ×5 | — | A:0.7 |
-|   Abbatoir | 35 | 45 | MS ×8, SM ×2, PB ×1, Human Flesh ×1 | `BP-C` | A:1.3 |
+|   Abattoir | 35 | 45 | MS ×8, SM ×2, PB ×1, Human Flesh ×1 | `BP-C` | A:1.3 |
 |   Firework Foray | 90 | 100 | Super-Fuzz Powder ×1, Firework Launch Tube ×1, Box of Fireworks ×2 | — | A:1.1 |
 | **— Water infrastructure —** | | | | | |
 |   Mechanical Pump | 86 | — | TP ×5, PB ×10, MS ×15, CP ×1 | `I` `BP-R` | — |
-|   Divining Rods | 130 | — | EC ×5, PB ×10, MS ×10, CP ×1, LD ×2 | `BP-VR` | — |
-|   No Holes Barred | 150 | — | PB ×15, MS ×15, CP ×2, EOC ×2 | `BP-VR` | — |
+|   Divining Rods | 130 | — | EC ×5, PB ×10, MS ×10, CP ×1, LD ×2 | `I` `BP-VR` | — |
+|   No Holes Barred | 150 | — | PB ×15, MS ×15, CP ×2, EOC ×2 | `I` `BP-VR` | — |
 |   Faucet | 130 | — | Engine ×1, HNB ×4, WI ×10, PB ×6, MS ×3, EOC ×3 | `BP-R` | — |
 
 ## Water-producing buildings (adds to well)
