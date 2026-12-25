@@ -47,7 +47,7 @@ WIKI_SENTINEL := $(WIKI_DIR)/Data_Apple.txt
 	towns-commit towns-commit-install towns-commit-disable towns-commit-uninstall \
 	golden golden-update golden-freeze golden-anyseed bot-memory-migrate bot-eval-freeze \
 	bot-eval-expect bot-eval-expect-check bot-eval-server bot-eval-mcp-config bot-eval bot-eval-grade bot-eval-grade-checks bot-eval-judge bot-eval-calibrate bot-eval-compare bot-eval-compare-checks bot-eval-agy-checks profile-checks \
-	checks camping-checks usage-stats-checks bot-tools-checks refresh-checks workshop-checks
+	checks camping-checks usage-stats-checks bot-tools-checks refresh-checks workshop-checks cp-checks
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
@@ -199,10 +199,13 @@ check-toml: ## Compare discord-listener.toml allowed_tools with the server's too
 golden: ## Check every tool's output against the recorded goldens (exit 1 on a difference)
 	@.venv/bin/python tests/golden.py
 
-checks: golden workshop-checks bot-tools-checks camping-checks usage-stats-checks refresh-checks profile-checks bot-eval-grade-checks bot-eval-compare-checks ## Every offline check (no request, no model call): run before a commit
+checks: golden workshop-checks cp-checks bot-tools-checks camping-checks usage-stats-checks refresh-checks profile-checks bot-eval-grade-checks bot-eval-compare-checks ## Every offline check (no request, no model call): run before a commit
 
 workshop-checks: ## Checks of the workshop conversions behind 'ready with workshop' (get_build_options), offline
 	@.venv/bin/python tests/workshop_checks.py
+
+cp-checks: ## Checks of the control point readings (get_citizen_cp, party=, trapped warnings), offline
+	@.venv/bin/python tests/cp_checks.py
 
 camping-checks: ## Checks of the camping odds and plans (plan_camping) on fixtures, offline
 	@.venv/bin/python tests/camping_checks.py
