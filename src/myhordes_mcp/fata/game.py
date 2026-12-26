@@ -98,6 +98,29 @@ def zombie_sources(zone_map: dict[Cell, dict], current_day: int | None, *,
     return out
 
 
+def reading_day(zone: dict, current_day) -> int | None:
+    """Day of a zone's zombie reading, None when it is an earlier day nobody knows: Fata dates
+    only the zones its own users updated (zone_update), the others come from the game API with a
+    danger level and no day. An update dated today on a zone not seen today (its items edited)
+    does not date the zombies either."""
+    if zone_is_today(zone, current_day):
+        return current_day
+    seen = zone.get("updated_day") or zone.get("scouted_day")
+    if "seen_today" in zone and isinstance(seen, int) and isinstance(current_day, int) and seen >= current_day:
+        return None
+    return seen
+
+
+class Arrivals(dict):
+    """zombie_arrival's result, cell -> Arrival. `worst` (cell -> day) is the same spread when
+    every zone that may hold zombies nobody saw is a source from day 1: the zones never
+    visited, the ones read on an unknown day and the ones known to hold zombies (they may have
+    held some long before their reading). It gives an estimate its max, the Arrivals its avg."""
+    def __init__(self, known, worst):
+        super().__init__(known)
+        self.worst = worst
+
+
 class Arrival(NamedTuple):
     """The first day zombies can stand on a zone at hiding time (day), the zone they spread
     from (src) and the day of that zone's reading (seen)."""
@@ -107,7 +130,7 @@ class Arrival(NamedTuple):
 
 
 def zombie_arrival(zone_map: dict[Cell, dict], current_day: int | None,
-                   bounds: Bounds | None = None) -> dict[Cell, Arrival]:
+                   bounds: Bounds | None = None) -> Arrivals:
     """For every zone of the grid the earliest day zombies can be on it, from the zones known to
     hold zombies (zombie_sources, danger bands included). Zones nobody can reach are absent.
 
@@ -118,19 +141,26 @@ def zombie_arrival(zone_map: dict[Cell, dict], current_day: int | None,
     sources at their reading day. Solved as a shortest path (the max/+1 step keeps it
     monotone). Zones never visited relay the spread (no reading); the town never holds
     zombies. `bounds` limits the grid, else the known zones + 1. Compute it once per data
-    snapshot and day; zone_estimate reads it."""
+    snapshot and day; zone_estimate reads it, with the worst case (Arrivals.worst)."""
     empty: dict[Cell, int] = {}
     for c, z in zone_map.items():
         zm, danger = z.get("zombies", -1), z.get("danger", 0)
-        seen = current_day if zone_is_today(z, current_day) else (z.get("updated_day") or z.get("scouted_day"))
+        seen = reading_day(z, current_day)
         if seen is not None and (zm == 0 or (zm < 0 and not danger and zone_is_today(z, current_day))):
             empty[c] = seen
     if bounds is None:
         xs = [c[0] for c in zone_map] or [0]
         ys = [c[1] for c in zone_map] or [0]
         bounds = Bounds(min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1)
-    heap = [(seen, src, src, seen) for src, seen, _n in zombie_sources(zone_map, current_day, danger=True)
-            if seen is not None]
+    known = _spread([(seen, src, src, seen) for src, seen, _n in zombie_sources(zone_map, current_day, danger=True)
+                     if seen is not None], empty, bounds)
+    grid = ((x, y) for x in range(bounds[0], bounds[1] + 1) for y in range(bounds[2], bounds[3] + 1))
+    hidden = [c for c in grid if c != (0, 0) and c not in empty]
+    return Arrivals(known, {c: a.day for c, a in _spread([(1, c, c, 1) for c in hidden], empty, bounds).items()})
+
+
+def _spread(heap: list, empty: dict[Cell, int], bounds: Bounds) -> dict[Cell, Arrival]:
+    """The shortest path of zombie_arrival from the sources in `heap`."""
     heapq.heapify(heap)
     out: dict[Cell, Arrival] = {}
     while heap:
@@ -166,10 +196,10 @@ class Estimate:
     max: float
     source: str
     kind: str = "unknown"    # unknown | danger_today | count | grown | clear | early | spread | band |
-                             # band_grown | exposed
+                             # band_grown | undated | exposed
     killed_today: int = 0    # exact count of a zone partly cleared today (zombies_max - zombies)
-    count: int | None = None   # the zombies counted on the reading (kinds count, grown)
-    danger: int = 0          # the danger level (kinds danger_today, band, band_grown)
+    count: int | None = None   # the zombies counted on the reading (kinds count, grown, undated)
+    danger: int = 0          # the danger level (kinds danger_today, band, band_grown, undated)
     dist: int | None = None  # zones between the zone and the zombies it can come from (spread)
 
 
@@ -196,8 +226,10 @@ def zone_estimate(zone: dict | None, cell: Cell, day, zmap: dict[Cell, dict] | N
       final: the data is a finished day, so the day's maximum before the kills);
     - counted > 0 on an earlier day: zombie_growth for the nights since;
     - counted 0 on an earlier day: only what zombie_arrival lets reach it: from its arrival day,
-      1-2 zombies, then +GROWTH_AVG (at most GROWTH_MAX) a night; before that none;
+      1-2 zombies, then +GROWTH_AVG (at most GROWTH_MAX) a night; before that none. The max
+      counts the zones that may hold zombies nobody saw too (Arrivals.worst);
     - only a danger band: its bounds, grown the same way if not today's;
+    - read on an unknown day (reading_day): max as if read on day 1, avg half of these nights;
     - never visited (zone None): see _unvisited (exposed: top danger band at least; enclosed by
       clear zones: the arrival rule)."""
     target = day if at is None else at
@@ -205,7 +237,9 @@ def zone_estimate(zone: dict | None, cell: Cell, day, zmap: dict[Cell, dict] | N
     if zone is None:
         return _unvisited(cell, day, zmap or {}, arrival, final, at, target)
     z, zmax = zone.get("zombies", -1), zone.get("zombies_max")
-    upd, danger = zone.get("updated_day") or zone.get("scouted_day"), zone.get("danger", 0)
+    danger = zone.get("danger", 0)
+    # Today's danger level does not date an older count
+    upd = zone.get("updated_day") if zone.get("danger_today") and z > 0 else reading_day(zone, day)
     projected = isinstance(day, int) and isinstance(target, int) and target > day
     nights = target - upd if isinstance(target, int) and upd is not None else 0
     if zone.get("danger_today") and not projected:
@@ -218,6 +252,12 @@ def zone_estimate(zone: dict | None, cell: Cell, day, zmap: dict[Cell, dict] | N
                 return Estimate(zmax, zmax, zmax, f"day {day} (max, before kills)", "count", count=zmax)
             return Estimate(z, z, z, "today", "count", killed_today=zmax - z, count=z)
         return Estimate(z, z, z, "today", "count", count=z)
+    if upd is None and isinstance(target, int) and target > 1:
+        lo, hi = (z, z) if z > 0 else danger_band(danger, DANGER_TOP)
+        n = target - 1
+        return Estimate(lo, (lo + hi) / 2 + GROWTH_AVG * n / 2, hi + GROWTH_MAX * n,
+                        (f"counted {z}" if z > 0 else f"danger {danger}" if danger else "seen clear") + ", unknown day",
+                        "undated", danger=danger, count=z if z > 0 else None)
     if z >= 0:
         if upd is None or nights <= 0:
             return Estimate(z, z, z, f"day {upd}" if upd is not None else "counted", "count", count=z)
@@ -225,6 +265,11 @@ def zone_estimate(zone: dict | None, cell: Cell, day, zmap: dict[Cell, dict] | N
         if z > 0:
             return Estimate(*zombie_growth(z, nights), src, "grown", count=z)
         _n_, avg, hi, dist, early = _by_arrival(arrival.get(cell), cell, target)
+        worst = getattr(arrival, "worst", {}).get(cell)
+        if worst is not None and isinstance(target, int) and target >= worst:
+            most = GROWTH_MAX * (target - worst + 1)
+            # `dist` only when the zombies known on the map explain the max
+            return Estimate(0, avg, max(hi, most), src, "spread", dist=dist if hi >= most else None)
         if early:
             return Estimate(0, 0, 0, early, "early", dist=dist)
         if hi:

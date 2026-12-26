@@ -31,8 +31,8 @@ How to move or add one rule:
 |---|---|---|
 | Danger levels as zombie counts | `DANGER_LEVELS` (labels), `DANGER_BAND`, `DANGER_TOP`, `danger_band` | `risk.threat_text`, `zones`, `camping`, estimates |
 | Which reading is today's, reading age | `zone_is_today`, `age_days` | `risk`, `pathing`, `zones`, `camping` |
-| Nightly zombie growth (`MapMaker::spreadCycleMH`): +1 (90%) / +0 / +2 per zone with zombies, 1-2 on an empty neighbour of a bigger zone, 8 neighbours | `GROWTH_AVG`, `GROWTH_MAX`, `zombie_growth`, `zombie_sources`, `Arrival`, `zombie_arrival`, `earliest_zombie_day` | one model for the map, zone details, route risks, kills and camping |
-| The one zombie estimate of a zone (exact today / grown / danger band / early / spread / exposed) | `Estimate`, `zone_estimate` (`_by_arrival`, `_unvisited`) | `risk.zone_threats` / `threat_text`, `pathing`, `kills`, `camping._project_zombies` |
+| Nightly zombie growth (`MapMaker::spreadCycleMH`): +1 (90%) / +0 / +2 per zone with zombies, 1-2 on an empty neighbour of a bigger zone, 8 neighbours | `GROWTH_AVG`, `GROWTH_MAX`, `zombie_growth`, `zombie_sources`, `Arrival`, `Arrivals` (`worst`: the spread from every zone that may hold zombies nobody saw), `zombie_arrival`, `earliest_zombie_day` | one model for the map, zone details, route risks, kills and camping |
+| The one zombie estimate of a zone (exact today / grown / danger band / early / spread / undated / exposed) | `Estimate`, `zone_estimate` (`_by_arrival`, `_unvisited`), `reading_day` | `risk.zone_threats` / `threat_text`, `pathing`, `kills`, `camping._project_zombies` |
 | Global respawn threshold (`MapMaker::aboveMinNumberOfZombies`): 25 x (day + 1), 15 in small towns | `RESPAWN_PER_DAY`, `DEFAULT_RESPAWN_PER_DAY`, `respawn_threshold` | `risk.respawn_totals` / `respawn_check`, `kills` |
 | EP zone (>= 3 km, `Zone::getDistance`) | `EP_MIN_KM`, `ep_zone`, `pays_ep` | `supplies.plan`, `pathing.step_rows`, `risk.zone_reach` |
 | Control points | `CP_PER_CITIZEN`, `MAX_CP_PER_CITIZEN` | `cp`, `pathing`, `kills`, `supplies`, `risk.trapped_citizens` |

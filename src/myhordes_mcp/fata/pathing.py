@@ -52,7 +52,8 @@ WALK = {
     "stale_zombies": 0.5,     # zombies under CP, counted on an older day (may have grown)
     "over_cp": 2.0,           # per zombie above CP, on top of the trap weight
     "trap": 50.0,             # zombies above CP seen today: blocked
-    "trap_risk": 20.0,        # zombies above CP estimated (old count, spread, danger band)
+    "trap_risk": 20.0,        # zombies above CP estimated (old count, spread, danger band), all of it
+                              # when the likely number is above CP too, less when only the max is
     "unknown": 8.0,           # never explored
     "revisit": 1.0,           # nothing to dig (walked on this trip, or depleted) when digging:
                               # worth one move per zone still to dig (dig_weight)
@@ -82,23 +83,27 @@ def _classify_cell(
     Returns a dict with:
       tag: "CLEAR" | "SAFE" | "TRAPPED" | "TRAP_RISK" | "STALE" | "UNKNOWN"
       zombies: int | None — the pessimistic zombie estimate (game.zone_estimate max)
+      likely: float — (TRAP_RISK) the number to weigh the zone with: the average estimate, at least a quarter
+              of the max. With the max alone every old zone weighs the same and the route
+              no longer goes round the worst ones.
       fresh: bool — whether data is from the current day
       age: int — days since last update (-1 if unknown)
     """
     if zone is None:
         return {"tag": "UNKNOWN", "zombies": None, "fresh": False, "age": -1}
 
-    est = zone_estimate(zone, coords, current_day, None, arrival).max
+    estimate = zone_estimate(zone, coords, current_day, None, arrival)
+    est, likely = estimate.max, max(estimate.avg, estimate.max / 4)
 
     if zone.get("danger_today"):
         # Today's danger estimate (Observation Platform radius): current, not exact.
         tag = "TRAP_RISK" if est > group_cp else ("CLEAR" if est == 0 else "SAFE")
-        return {"tag": tag, "zombies": est, "fresh": True, "age": 0}
+        return {"tag": tag, "zombies": est, "likely": likely, "fresh": True, "age": 0}
 
     # Explored but unscouted — only danger level available
     if zone.get("zombies", -1) < 0:
         tag = "TRAP_RISK" if est > group_cp else "STALE"
-        return {"tag": tag, "zombies": est, "fresh": False, "age": -1}
+        return {"tag": tag, "zombies": est, "likely": likely, "fresh": False, "age": -1}
 
     last_day = zone.get("updated_day") or zone.get("scouted_day")
     age = age_days(last_day, current_day) or 0
@@ -106,13 +111,14 @@ def _classify_cell(
 
     if zone["zombies"] == 0:
         if est > 0:   # the spread (game.zombie_arrival) can have reached it
-            return {"tag": "TRAP_RISK" if est > group_cp else "SAFE", "zombies": est, "fresh": False, "age": age}
+            return {"tag": "TRAP_RISK" if est > group_cp else "SAFE", "zombies": est, "likely": likely,
+                    "fresh": False, "age": age}
         return {"tag": "CLEAR", "zombies": 0, "fresh": fresh, "age": age}
 
     if est > group_cp:
         if fresh:
             return {"tag": "TRAPPED", "zombies": est, "fresh": True, "age": 0}
-        return {"tag": "TRAP_RISK", "zombies": est, "fresh": False, "age": age}
+        return {"tag": "TRAP_RISK", "zombies": est, "likely": likely, "fresh": False, "age": age}
 
     return {"tag": "SAFE", "zombies": est, "fresh": fresh, "age": age}
 
@@ -133,11 +139,14 @@ def walkability(
     if tag == "UNKNOWN":
         return w + WALK["unknown"]
     if tag in ("TRAPPED", "TRAP_RISK"):
-        w += max(0, zombies - group_cp) * WALK["over_cp"]
         if scout_mode:
+            w += max(0, zombies - group_cp) * WALK["over_cp"]
             day_pct, _ = scout_detection(zombies, group_cp)
             return w + max(day_pct, 0.01) * WALK["scout_detection"] * (1.0 if tag == "TRAPPED" else 0.5)
-        return w + WALK["trap" if tag == "TRAPPED" else "trap_risk"]
+        if tag == "TRAPPED":
+            return w + max(0, zombies - group_cp) * WALK["over_cp"] + WALK["trap"]
+        w += max(0, c["likely"] - group_cp) * WALK["over_cp"]
+        return w + WALK["trap_risk"] * min(1.0, c["likely"] / (group_cp + 1)) ** 2
     if zombies > 0 and zombies >= group_cp:
         w += WALK["at_limit"]
     if zombies > 0 and not c["fresh"]:

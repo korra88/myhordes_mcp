@@ -87,6 +87,11 @@ listener without a model:
 - Knowledge notes follow two game rule changes found in the game source (March 2026): a
   body left at home rises during the attack every night, the first one included; with the
   Small Trebuchet built, watchmen can no longer be Terrorised by the watch.
+- Zombies of zones not seen today: the maximum is now a real worst case. It counts the zones
+  that may hold zombies nobody saw (never visited, seen on a day Fata does not know, or read
+  with zombies only later), and a zone without a date is no longer shown at its old value
+  ("clear", "1-2 zombies") but as "unknown day" with its maximum. Routes weigh these zones by
+  their likely number, and warn about more of them. Nothing to change in a client.
 - `make checks` runs every offline check (goldens, camping, usage stats, bot tools, refresh,
   profiles, bot-eval grader and compare). `tests/bot_tools.py` had failed since 2026-11-11 with
   no target to run it: its memory-migration check counted the lines of the real

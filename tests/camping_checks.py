@@ -744,6 +744,40 @@ assert _e.kind == "unknown" and _e.max == 0 and "surrounded by clear zones" in _
 _e = _ze(None, (3, 5), 26, {c: v for c, v in _enc.items() if c != (3, 5)}, {})   # on the grid's edge
 assert _e.kind == "exposed" and _e.max == 9 and "3 sides unexplored or map edge" in _e.source, _e
 assert threat_text(_e, "route") == "unexplored, high risk (≤9 zom)"
+
+# stale zones: the max is the worst case, from every zone that may hold zombies nobody saw
+from myhordes_mcp.fata.game import reading_day as _rd, zombie_arrival as _za
+from myhordes_mcp.fata.pathing import _classify_cell
+_sb = Bounds(0, 6, 1, 5)
+def _stale(zone, day, hole=(6, 5), at=(1, 1)):
+    """`zone` at `at`, every other zone of the grid seen empty on day 2 except `hole`, never visited."""
+    zm = {(x, y): {"zombies": 0, "danger": 0, "updated_day": 2, "seen_today": False}
+          for x in range(0, 7) for y in range(1, 6) if (x, y) != hole}
+    zm[at] = {"danger": 0, "seen_today": False, **zone}
+    arr = _za(zm, day, _sb)
+    return _ze(zm[at], at, day, zm, arr), _classify_cell(zm[at], day, at, arr, 2)["tag"], arr
+# clear on day 2, a neighbour never visited: up to 2 zombies on day 3, 6 on day 5, none known on the map
+_e, _t, _a = _stale({"zombies": 0, "updated_day": 2}, 3, hole=(2, 2))
+assert (_e.max, _e.avg, _t) == (2, 0, "SAFE") and not _a and threat_text(_e, "map") == "", _e
+_e, _t, _a = _stale({"zombies": 0, "updated_day": 2}, 5, hole=(2, 2))
+assert (_e.max, _t, threat_text(_e, "route")) == (6, "TRAP_RISK", "clear→≤6 zom (spread risk)"), _e
+# the zone never visited 5 rings away: nothing can be here before day 7
+assert _stale({"zombies": 0, "updated_day": 2}, 6)[1] == "CLEAR"
+assert _stale({"zombies": 0, "updated_day": 2}, 7)[0].max == 2
+# zombies read today next to it may have been there for days: the day of their reading is no protection
+_zm = {(x, y): {"zombies": 0, "danger": 0, "updated_day": 2, "seen_today": False} for x in range(0, 7) for y in range(1, 6)}
+_zm[(2, 2)] = {"zombies": 5, "danger": 2, "updated_day": 8, "seen_today": True}
+assert _ze(_zm[(1, 1)], (1, 1), 8, _zm, _za(_zm, 8, _sb)).max == 12
+# seen by the game API only: no day, so no "clear" and no danger level at face value
+_e, _t, _ = _stale({"zombies": -1, "updated_day": None}, 4)
+assert (_e.min, _e.avg, _e.max, _t) == (0, 1.5, 6, "TRAP_RISK") and threat_text(_e, "map") == ", clear→≤6 (unknown day)", _e
+_e, _t, _ = _stale({"zombies": -1, "danger": 1, "updated_day": None}, 2)
+assert (_e.min, _e.avg, _e.max, _t) == (1, 2, 4, "TRAP_RISK"), _e
+assert threat_text(_e, "route") == "~low (1-2 zombies)→≤4 (unknown day)", _e
+# items edited today on a zone nobody walked today: the count is older than the update
+assert _rd({"zombies": 2, "updated_day": 4, "seen_today": False}, 4) is None
+assert _rd({"zombies": 2, "updated_day": 4, "seen_today": True}, 4) == 4 and _rd({"zombies": 2, "scouted_day": 4}, 4) == 4
+assert _stale({"zombies": 2, "danger": 1, "updated_day": 4}, 4)[0].max == 8
 print("camping checks: ok")
 
 # --- plan_camping routing (fata/campplan.py) and the stale zombie note -------------------------
